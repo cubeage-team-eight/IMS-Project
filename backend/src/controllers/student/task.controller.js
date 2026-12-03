@@ -1,4 +1,21 @@
 import taskService from "../../services/student/task.service.js";
+import { AuditLog } from "../../models/index.js";
+
+const logActivity = async (req, task) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action: "SUBMIT_TASK",
+      targetType: "Task",
+      targetId: task.id,
+      targetName: task.title || "Student Task",
+      description: "Student submitted an assigned task",
+      type: "UPDATE",
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
 
 // Get all tasks assigned to the logged-in student
 const getMyTasks = async (req, res) => {
@@ -71,6 +88,8 @@ const submitTask = async (req, res) => {
       studentSubmission
     );
 
+    await logActivity(req, task);
+
     return res.status(200).json({
       success: true,
       message: "Task submitted successfully",
@@ -90,4 +109,3 @@ export default {
   startTask,
   submitTask,
 };
-

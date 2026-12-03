@@ -1,9 +1,44 @@
+
 import internshipService from "../../services/hr/internship.service.js";
+import { AuditLog } from "../../models/index.js";
+
+// Save activity log
+const logActivity = async ({
+  req,
+  action,
+  targetId,
+  targetName,
+  description,
+  type,
+}) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action,
+      targetType: "Internship",
+      targetId: targetId || null,
+      targetName: targetName || "Internship",
+      description,
+      type,
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
 
 // Create Internship
 export const createInternship = async (req, res, next) => {
   try {
     const internship = await internshipService.createInternship(req.body);
+
+    await logActivity({
+      req,
+      action: "CREATE_INTERNSHIP",
+      targetId: internship.id,
+      targetName: internship.title || internship.name || "Internship",
+      description: "Created a new internship",
+      type: "create",
+    });
 
     return res.status(201).json({
       success: true,
@@ -69,6 +104,15 @@ export const updateInternship = async (req, res, next) => {
       });
     }
 
+    await logActivity({
+      req,
+      action: "UPDATE_INTERNSHIP",
+      targetId: internship.id || req.params.id,
+      targetName: internship.title || internship.name || "Internship",
+      description: "Updated internship details",
+      type: "update",
+    });
+
     return res.status(200).json({
       success: true,
       message: "Internship updated successfully",
@@ -92,6 +136,16 @@ export const deleteInternship = async (req, res, next) => {
         message: "Internship not found",
       });
     }
+
+    await logActivity({
+      req,
+      action: "DELETE_INTERNSHIP",
+      targetId: req.params.id,
+      targetName:
+        internship.title || internship.name || "Internship",
+      description: "Deleted an internship",
+      type: "delete",
+    });
 
     return res.status(200).json({
       success: true,

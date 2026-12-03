@@ -1,5 +1,6 @@
+
 import PerformanceEvaluation from "../../models/PerformanceEvaluation.js";
-import Mentor from "../../models/mentor/Mentor.js";
+import Mentor from "../../models/mentor/mentor.js";
 import MentorStudent from "../../models/mentor/MentorStudent.js";
 
 // Get the logged-in mentor's record
@@ -106,7 +107,7 @@ const getEvaluationById = async (userId, evaluationId) => {
   return evaluation;
 };
 
-// Get all evaluations for a specific student (given by this mentor)
+// Get all evaluations for a specific student
 const getStudentEvaluations = async (userId, studentId) => {
   const mentor = await getMentor(userId);
 
@@ -121,9 +122,54 @@ const getStudentEvaluations = async (userId, studentId) => {
   });
 };
 
+// Submit final feedback for an existing evaluation
+const submitEvaluationFeedback = async (userId, evaluationId, data) => {
+  const mentor = await getMentor(userId);
+
+  const evaluation = await PerformanceEvaluation.findOne({
+    where: {
+      id: evaluationId,
+      mentorId: mentor.id,
+    },
+  });
+
+  if (!evaluation) {
+    throw new Error("Evaluation not found");
+  }
+
+  await verifyAssignedStudent(mentor.id, evaluation.studentId);
+
+  const {
+    recommendation,
+    performanceSummary,
+    technicalProficiency,
+  } = data;
+
+  const existingRemarks = evaluation.remarks || "";
+  const baseRemarks = existingRemarks
+    .split("\n\nRecommendation:")[0]
+    .trim();
+
+  evaluation.remarks = [
+    baseRemarks,
+    `Recommendation: ${recommendation}`,
+    `Performance Summary: ${performanceSummary}`,
+    `Technical Proficiency: ${technicalProficiency}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  evaluation.isFinal = true;
+
+  await evaluation.save();
+
+  return evaluation;
+};
+
 export default {
   createEvaluation,
   getMyEvaluations,
   getEvaluationById,
   getStudentEvaluations,
+  submitEvaluationFeedback,
 };

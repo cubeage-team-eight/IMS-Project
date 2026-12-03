@@ -50,9 +50,17 @@ export const superAdminService = {
   getSettings: async () => {
   const response = await axiosInstance.get(API_ENDPOINTS.SUPER_ADMIN.SETTINGS);
   return response.data;
-},
-updateSettings: async (data) => {
-  const response = await axiosInstance.put(API_ENDPOINTS.SUPER_ADMIN.SETTINGS, data);
-  return response.data;
-},
+  },
+
+  getActivityLogs: async () => {
+    const response = await axiosInstance.get(
+      API_ENDPOINTS.SUPER_ADMIN.ACTIVITY_LOGS
+    );
+    return response.data;
+  },
+ 
+  updateSettings: async (data) => {
+    const response = await axiosInstance.put(API_ENDPOINTS.SUPER_ADMIN.SETTINGS, data);
+    return response.data;
+  },
 };

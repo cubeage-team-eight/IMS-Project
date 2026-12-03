@@ -1,11 +1,6 @@
 import attendanceService from "../../services/student/attendance.service.js";
+import { AuditLog } from "../../models/index.js";
 
-/**
- * Get the client's IP address.
- *
- * x-forwarded-for is used when the application is behind
- * a reverse proxy such as Nginx/Render.
- */
 function getClientIp(req) {
   const forwarded = req.headers["x-forwarded-for"];
 
@@ -13,7 +8,6 @@ function getClientIp(req) {
     ? forwarded.split(",")[0].trim()
     : req.socket.remoteAddress;
 
-  // Convert IPv6-mapped IPv4 to normal IPv4
   if (ip?.startsWith("::ffff:")) {
     ip = ip.substring(7);
   }
@@ -21,12 +15,26 @@ function getClientIp(req) {
   return ip;
 }
 
+const logActivity = async (req, attendance, action, description, type) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action,
+      targetType: "Attendance",
+      targetId: attendance?.id || null,
+      targetName: "Student Attendance",
+      description,
+      type,
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
+
 const attendanceController = {
-  // POST /student/attendance/check-in
   checkIn: async (req, res) => {
     try {
       const userId = req.user.id;
-
       const { latitude, longitude } = req.body;
 
       if (latitude === undefined || longitude === undefined) {
@@ -39,16 +47,21 @@ const attendanceController = {
       const clientIp = getClientIp(req);
 
       console.log("Client IP detected:", clientIp);
-      console.log("Student GPS:", {
-        latitude,
-        longitude,
-      });
+      console.log("Student GPS:", { latitude, longitude });
 
       const attendance = await attendanceService.checkIn(
         userId,
         latitude,
         longitude,
         clientIp
+      );
+
+      await logActivity(
+        req,
+        attendance,
+        "MARK_ATTENDANCE",
+        "Student checked in and marked attendance",
+        "CREATE"
       );
 
       return res.status(201).json({
@@ -66,11 +79,9 @@ const attendanceController = {
     }
   },
 
-  // PUT /student/attendance/check-out
   checkOut: async (req, res) => {
     try {
       const userId = req.user.id;
-
       const { latitude, longitude } = req.body;
 
       if (latitude === undefined || longitude === undefined) {
@@ -83,16 +94,21 @@ const attendanceController = {
       const clientIp = getClientIp(req);
 
       console.log("Client IP detected:", clientIp);
-      console.log("Student GPS:", {
-        latitude,
-        longitude,
-      });
+      console.log("Student GPS:", { latitude, longitude });
 
       const attendance = await attendanceService.checkOut(
         userId,
         latitude,
         longitude,
         clientIp
+      );
+
+      await logActivity(
+        req,
+        attendance,
+        "ATTENDANCE_CHECK_OUT",
+        "Student checked out from attendance",
+        "UPDATE"
       );
 
       return res.status(200).json({
@@ -110,11 +126,9 @@ const attendanceController = {
     }
   },
 
-  // GET /student/attendance
   getAttendance: async (req, res) => {
     try {
       const userId = req.user.id;
-
       const attendance = await attendanceService.getAttendance(userId);
 
       return res.status(200).json({

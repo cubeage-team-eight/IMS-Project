@@ -1,4 +1,5 @@
 import studentUploadService from "../../services/coordinator/studentUpload.service.js";
+import { AuditLog } from "../../models/index.js";
 
 const bulkUploadStudents = async (req, res) => {
   try {
@@ -10,6 +11,20 @@ const bulkUploadStudents = async (req, res) => {
       req.user.id,
       req.file.buffer
     );
+
+    try {
+      await AuditLog.create({
+        userId: req.user?.id || null,
+        action: "BULK_UPLOAD_STUDENTS",
+        targetType: "Student",
+        targetId: null,
+        targetName: "Bulk Student Upload",
+        description: `${summary.created} of ${summary.totalRows} students created through bulk upload`,
+        type: "CREATE",
+      });
+    } catch (logError) {
+      console.error("Audit Log Save Error:", logError.message);
+    }
 
     return res.status(201).json({
       success: true,

@@ -6,6 +6,11 @@ import studentController from "../../controllers/mentor/student.controller.js";
 import taskController from "../../controllers/mentor/task.controller.js";
 import leaveController from "../../controllers/mentor/leave.controller.js";
 import evaluationController from "../../controllers/mentor/evaluation.controller.js";
+import validationMiddleware from "../../middleware/validation.middleware.js";
+import {
+  createEvaluationValidation,
+  submitEvaluationFeedbackValidation,
+} from "../../validations/evaluation.validation.js";
 import certificateController from "../../controllers/mentor/certificate.controller.js";
 import { getMyProjects } from "../../controllers/mentor/mentorproject.controller.js";
 import authMiddleware from "../../middleware/auth.middleware.js";
@@ -31,9 +36,20 @@ router.get("/leaves/:leaveId", authMiddleware, leaveController.getLeaveById);
 router.put("/leaves/:leaveId/review", authMiddleware, leaveController.reviewLeave);
 
 // Mentor - Evaluation
-router.post("/evaluations", authMiddleware, evaluationController.createEvaluation);
+router.post(
+  "/evaluations",
+  authMiddleware,
+  validationMiddleware(createEvaluationValidation),
+  evaluationController.createEvaluation
+);
 router.get("/evaluations", authMiddleware, evaluationController.getMyEvaluations);
 router.get("/evaluations/:evaluationId", authMiddleware, evaluationController.getEvaluationById);
+router.put(
+  "/evaluations/:evaluationId/feedback",
+  authMiddleware,
+  validationMiddleware(submitEvaluationFeedbackValidation),
+  evaluationController.submitEvaluationFeedback
+);
 router.get("/students/:studentId/evaluations", authMiddleware, evaluationController.getStudentEvaluations);
 
 // Mentor - Certificate
