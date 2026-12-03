@@ -13,11 +13,15 @@ import ProjectStudent from "./project/ProjectStudent.js";
 import ProjectMentor from "./project/ProjectMentor.js";
 import Document from "./Document.js";
 import DailyReport from "./DailyReport.js";
+import Certificate from "./Certificate.js";
+import Leave from "./Leave.js";
+import PerformanceEvaluation from "./PerformanceEvaluation.js";
 
 // QR Attendance Models
 import Attendance from "./Attendance.js";
 import QRSession from "./QRSession.js";
 import AttendanceSyncOutbox from "./AttendanceSyncOutbox.js";
+import AuditLog from "./AuditLog.js";
 
 // College → Coordinators
 College.hasMany(CollegeCoordinator, {
@@ -28,6 +32,17 @@ College.hasMany(CollegeCoordinator, {
 CollegeCoordinator.belongsTo(College, {
   foreignKey: "collegeId",
   as: "college",
+});
+
+// User → AuditLog
+User.hasMany(AuditLog, {
+  foreignKey: "userId",
+  as: "activities",
+});
+
+AuditLog.belongsTo(User, {
+  foreignKey: "userId",
+  as: "user",
 });
 
 // User → Role
@@ -232,7 +247,11 @@ export {
   Batch,
   BatchStudent,
   DailyReport,
+  Certificate,
+  Leave,
+  PerformanceEvaluation,
   Attendance,
   QRSession,
   AttendanceSyncOutbox,
+  AuditLog,
 };

@@ -6,6 +6,34 @@ import {
   deleteUser,
   updateUserStatus,
 } from "../../services/user.service.js";
+import { AuditLog } from "../../models/index.js";
+
+// =========================
+// AUDIT LOG HELPER
+// =========================
+const logActivity = async ({
+  req,
+  action,
+  targetType,
+  targetId,
+  targetName,
+  description,
+  type,
+}) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action,
+      targetType,
+      targetId,
+      targetName,
+      description,
+      type,
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
 
 // CREATE USER
 export const create = async (req, res) => {
@@ -24,6 +52,16 @@ export const create = async (req, res) => {
       email,
       password,
       roleId,
+    });
+
+    await logActivity({
+      req,
+      action: "CREATE_USER",
+      targetType: "User",
+      targetId: user.id,
+      targetName: user.name,
+      description: "Created a new user",
+      type: "create",
     });
 
     return res.status(201).json({
@@ -85,6 +123,16 @@ export const update = async (req, res) => {
       roleId,
     });
 
+    await logActivity({
+      req,
+      action: "UPDATE_USER",
+      targetType: "User",
+      targetId: user.id,
+      targetName: user.name,
+      description: "Updated user details",
+      type: "update",
+    });
+
     return res.status(200).json({
       success: true,
       message: "User updated successfully",
@@ -102,6 +150,16 @@ export const update = async (req, res) => {
 export const remove = async (req, res) => {
   try {
     const result = await deleteUser(req.params.id);
+
+    await logActivity({
+      req,
+      action: "DELETE_USER",
+      targetType: "User",
+      targetId: req.params.id,
+      targetName: "Deleted User",
+      description: "Deleted a user",
+      type: "delete",
+    });
 
     return res.status(200).json({
       success: true,
@@ -131,6 +189,18 @@ export const updateStatus = async (req, res) => {
       req.params.id,
       isActive
     );
+
+    await logActivity({
+      req,
+      action: isActive ? "ACTIVATE USER" : "DEACTIVATE USER",
+      targetType: "User",
+      targetId: user.id,
+      targetName: user.name,
+      description: isActive
+        ? "Activated a user account"
+        : "Deactivated a user account",
+      type: "update",
+    });
 
     return res.status(200).json({
       success: true,

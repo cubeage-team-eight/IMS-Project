@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import { User, Role } from "../models/index.js";
 
+
 // =========================
 // CREATE USER
 // =========================

@@ -1,9 +1,44 @@
+
 import batchService from "../../services/hr/batch.service.js";
+import { AuditLog } from "../../models/index.js";
+
+// Save activity log
+const logActivity = async ({
+  req,
+  action,
+  targetId,
+  targetName,
+  description,
+  type,
+}) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action,
+      targetType: "Batch",
+      targetId: targetId || null,
+      targetName: targetName || "Batch",
+      description,
+      type,
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
 
 // Create Batch
 export const createBatch = async (req, res, next) => {
   try {
     const batch = await batchService.createBatch(req.body);
+
+    await logActivity({
+      req,
+      action: "CREATE_BATCH",
+      targetId: batch.id,
+      targetName: batch.name || batch.batchName || "Batch",
+      description: "Created a new batch",
+      type: "create",
+    });
 
     return res.status(201).json({
       success: true,
@@ -53,6 +88,15 @@ export const updateBatch = async (req, res, next) => {
       req.body
     );
 
+    await logActivity({
+      req,
+      action: "UPDATE_BATCH",
+      targetId: batch.id || req.params.id,
+      targetName: batch.name || batch.batchName || "Batch",
+      description: "Updated batch details",
+      type: "update",
+    });
+
     return res.status(200).json({
       success: true,
       message: "Batch updated successfully",
@@ -67,6 +111,15 @@ export const updateBatch = async (req, res, next) => {
 export const deleteBatch = async (req, res, next) => {
   try {
     await batchService.deleteBatch(req.params.id);
+
+    await logActivity({
+      req,
+      action: "DELETE_BATCH",
+      targetId: req.params.id,
+      targetName: "Batch",
+      description: "Deleted a batch",
+      type: "delete",
+    });
 
     return res.status(200).json({
       success: true,
@@ -86,6 +139,15 @@ export const assignStudent = async (req, res, next) => {
       batchId,
       studentId
     );
+
+    await logActivity({
+      req,
+      action: "ASSIGN_STUDENT_TO_BATCH",
+      targetId: batchId,
+      targetName: "Batch",
+      description: "Assigned a student to a batch",
+      type: "update",
+    });
 
     return res.status(201).json({
       success: true,

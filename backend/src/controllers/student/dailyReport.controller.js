@@ -1,5 +1,21 @@
-
 import dailyReportService from "../../services/student/dailyReport.service.js";
+import { AuditLog } from "../../models/index.js";
+
+const logActivity = async (req, report) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action: "SUBMIT_DAILY_REPORT",
+      targetType: "DailyReport",
+      targetId: report.id,
+      targetName: "Student Daily Report",
+      description: "Student submitted a daily internship report",
+      type: "CREATE",
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
 
 // Submit daily report
 const createReport = async (req, res) => {
@@ -8,6 +24,8 @@ const createReport = async (req, res) => {
       req.user.id,
       req.body
     );
+
+    await logActivity(req, report);
 
     return res.status(201).json({
       success: true,

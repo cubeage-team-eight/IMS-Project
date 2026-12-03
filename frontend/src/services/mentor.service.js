@@ -81,6 +81,15 @@ export const mentorService = {
     return response.data;
   },
 
+  submitEvaluationFeedback: async (id, data) => {
+    const response = await axiosInstance.put(
+      API_ENDPOINTS.MENTOR.EVALUATION_FEEDBACK(id),
+      data
+    );
+
+    return response.data;
+  },
+
   // Certificates
   issueCertificate: async (data) => {
     const response = await axiosInstance.post(API_ENDPOINTS.MENTOR.CERTIFICATES, data);

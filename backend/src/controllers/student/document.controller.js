@@ -1,8 +1,24 @@
-
 import {
   uploadStudentDocument,
   getStudentDocuments,
 } from "../../services/upload.service.js";
+import { AuditLog } from "../../models/index.js";
+
+const logActivity = async (req, document) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action: "UPLOAD_DOCUMENT",
+      targetType: "StudentDocument",
+      targetId: document?.id || null,
+      targetName: document?.documentType || "Student Document",
+      description: `Student uploaded ${document?.documentType || "a document"} for verification`,
+      type: "CREATE",
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
 
 // Student uploads a document
 export const uploadDocument = async (req, res) => {
@@ -12,6 +28,8 @@ export const uploadDocument = async (req, res) => {
       req.file,
       req.body.documentType
     );
+
+    await logActivity(req, document);
 
     return res.status(201).json({
       success: true,

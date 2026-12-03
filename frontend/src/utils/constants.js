@@ -44,6 +44,7 @@ export const API_ENDPOINTS = {
 
     EVALUATIONS: "/mentor/evaluations",
     EVALUATION_BY_ID: (id) => `/mentor/evaluations/${id}`,
+    EVALUATION_FEEDBACK: (id) => `/mentor/evaluations/${id}/feedback`,
 
     CERTIFICATES: "/mentor/certificates",
     PROJECTS: "/mentor/projects",
@@ -125,12 +126,17 @@ export const API_ENDPOINTS = {
     DASHBOARD: "/super-admin/dashboard",
     HEALTH: "/super-admin/health",
     SETTINGS: "/super-admin/settings",
+    ACTIVITY_LOGS: "/super-admin/activity-logs",
   },
 
   COORDINATOR: {
     STUDENTS: "/coordinator/students",
     STUDENT_BY_ID: (id) => `/coordinator/students/${id}`,
     ATTENDANCE: "/coordinator/attendance",
+    // Certificates
+    CERTIFICATES: "/coordinator/certificates",
+    CERTIFICATE_DOWNLOAD: (id) =>
+      `/coordinator/certificates/${id}/download`,
     STUDENTS_BULK_UPLOAD: "/coordinator/students/bulk-upload",
   },
 };

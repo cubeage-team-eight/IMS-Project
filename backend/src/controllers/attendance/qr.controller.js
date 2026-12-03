@@ -1,4 +1,7 @@
+
 import cloudinary from "../../config/cloudinary.js";
+import { AuditLog } from "../../models/index.js";
+
 import {
   getMentorBatches,
   createQrSession,
@@ -8,6 +11,30 @@ import {
   getMentorSessionList,
   getStudentSessionList,
 } from "../../services/qr.service.js";
+
+// Save activity log
+const logActivity = async ({
+  req,
+  action,
+  targetId,
+  targetName,
+  description,
+  type,
+}) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action,
+      targetType: "Attendance",
+      targetId: targetId || null,
+      targetName: targetName || "Attendance",
+      description,
+      type,
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
 
 const sendError = (res, error) => {
   const message = error?.message || "Something went wrong.";
@@ -21,14 +48,10 @@ const sendError = (res, error) => {
   ) {
     status = 403;
     responseMessage = message;
-  } else if (
-    message === "Attendance already marked for this session."
-  ) {
+  } else if (message === "Attendance already marked for this session.") {
     status = 409;
     responseMessage = message;
-  } else if (
-    message === "Attendance session not found."
-  ) {
+  } else if (message === "Attendance session not found.") {
     status = 404;
     responseMessage = message;
   } else if (
@@ -91,6 +114,15 @@ export const createSession = async (req, res) => {
       durationMinutes,
     });
 
+    await logActivity({
+      req,
+      action: "CREATE_ATTENDANCE_SESSION",
+      targetId: session.id,
+      targetName: subject,
+      description: "Created a QR attendance session",
+      type: "create",
+    });
+
     return res.status(201).json({
       success: true,
       message: "QR attendance session created successfully.",
@@ -107,6 +139,15 @@ export const closeSession = async (req, res) => {
     const session = await closeQrSession({
       userId: req.user.id,
       sessionId: req.params.sessionId,
+    });
+
+    await logActivity({
+      req,
+      action: "CLOSE_ATTENDANCE_SESSION",
+      targetId: req.params.sessionId,
+      targetName: "Attendance Session",
+      description: "Closed a QR attendance session",
+      type: "update",
     });
 
     return res.status(200).json({
@@ -133,7 +174,7 @@ export const getSessions = async (req, res) => {
   }
 };
 
-// Student: list active QR sessions for assigned batches
+// Student: list active QR sessions
 export const getStudentSessions = async (req, res) => {
   try {
     const sessions = await getStudentSessionList(req.user.id);
@@ -172,7 +213,7 @@ export const validateSession = async (req, res) => {
   }
 };
 
-// Student: submit attendance after photo upload
+// Student: mark attendance
 export const markAttendance = async (req, res) => {
   try {
     const { token } = req.body;
@@ -193,13 +234,21 @@ export const markAttendance = async (req, res) => {
       photoUrl,
     });
 
+    await logActivity({
+      req,
+      action: "MARK_ATTENDANCE",
+      targetId: attendance.id,
+      targetName: "Student Attendance",
+      description: "Marked attendance using QR code",
+      type: "create",
+    });
+
     return res.status(201).json({
       success: true,
       message: "Attendance marked successfully.",
       data: attendance,
     });
   } catch (error) {
-    // Remove uploaded photo if attendance was not saved.
     if (req.cloudinaryPublicId) {
       try {
         const cleanup = await cloudinary.uploader.destroy(
@@ -224,6 +273,3 @@ export const markAttendance = async (req, res) => {
     return sendError(res, error);
   }
 };
-
-
-

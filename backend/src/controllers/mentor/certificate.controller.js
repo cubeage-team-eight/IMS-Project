@@ -1,9 +1,32 @@
 import certificateService from "../../services/mentor/certificate.service.js";
+import { AuditLog } from "../../models/index.js";
+
+// Save activity log
+const logActivity = async (req, certificate) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action: "ISSUE_CERTIFICATE",
+      targetType: "Certificate",
+      targetId: certificate.id,
+      targetName: certificate.certificateNumber,
+      description: `Issued certificate ${certificate.certificateNumber}`,
+      type: "CREATE",
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
 
 // Issue a certificate for a student (after final evaluation)
 const issueCertificate = async (req, res) => {
   try {
-    const certificate = await certificateService.issueCertificate(req.user.id, req.body);
+    const certificate = await certificateService.issueCertificate(
+      req.user.id,
+      req.body
+    );
+
+    await logActivity(req, certificate);
 
     return res.status(201).json({
       success: true,
@@ -39,7 +62,10 @@ const getMyCertificates = async (req, res) => {
 const getCertificateById = async (req, res) => {
   try {
     const { certificateId } = req.params;
-    const certificate = await certificateService.getCertificateById(req.user.id, certificateId);
+    const certificate = await certificateService.getCertificateById(
+      req.user.id,
+      certificateId
+    );
 
     return res.status(200).json({
       success: true,

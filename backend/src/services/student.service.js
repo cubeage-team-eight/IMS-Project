@@ -1,4 +1,7 @@
 
+import { randomBytes } from "node:crypto";
+import bcrypt from "bcrypt";
+
 import { sequelize } from "../config/database.js";
 import Student from "../models/student/Student.js";
 import User from "../models/User.js";
@@ -32,16 +35,15 @@ const studentService = {
         : String(enrollmentNumber).trim();
 
     if (
-      !firstName ||
-      !email ||
-      !password ||
-      !collegeId ||
-      !normalizedEnrollmentNumber
-    ) {
-      throw new Error(
-        "First name, email, password, college and enrollment number are required."
-      );
-    }
+    !firstName ||
+    !email ||
+    !password ||
+    !collegeId
+  ) {
+    throw new Error(
+      "First name, email, password and college are required."
+    );
+  }
 
     const transaction = await sequelize.transaction();
 
@@ -60,7 +62,7 @@ const studentService = {
         {
           userId: user.id,
           collegeId,
-          enrollmentNumber: normalizedEnrollmentNumber,
+          enrollmentNumber: normalizedEnrollmentNumber || null,
           firstName,
           lastName,
           email,
@@ -86,7 +88,7 @@ const studentService = {
     }
   },
 
-  // Approve student
+  // Approve Student
   async approveStudent(studentId) {
     const transaction = await sequelize.transaction();
 
@@ -105,9 +107,9 @@ const studentService = {
       }
 
       let temporaryPassword = null;
+      let credentialsRequired = false;
 
       if (student.userId) {
-        // Existing account: validate it instead of creating another.
         const user = await User.findByPk(student.userId, {
           transaction,
           lock: transaction.LOCK.UPDATE,
@@ -125,18 +127,38 @@ const studentService = {
           user.roleId !== STUDENT_ROLE_ID ||
           !role ||
           role.name !== "STUDENT" ||
-          !role.isActive ||
-          !user.isActive
+          !role.isActive
         ) {
           throw new Error(
-            "Linked account is invalid or inactive. Please verify the account before approval."
+            "Linked account has an invalid or inactive STUDENT role."
           );
         }
-      } else {
-        // No account: create one inside the same transaction.
-        temporaryPassword = crypto.randomBytes(16).toString("base64url");
 
-        const user = await createUser(
+        // Uploaded students have inactive accounts.
+        // Activate them and generate a new temporary password.
+        if (!user.isActive) {
+          temporaryPassword = randomBytes(16).toString("base64url");
+
+          const hashedPassword = await bcrypt.hash(
+            temporaryPassword,
+            12
+          );
+
+          await user.update(
+            {
+              isActive: true,
+              password: hashedPassword,
+            },
+            { transaction }
+          );
+
+          credentialsRequired = true;
+        }
+      } else {
+        // Support older pending records without linked accounts.
+        temporaryPassword = randomBytes(16).toString("base64url");
+
+        await createUser(
           {
             name: `${student.firstName} ${student.lastName || ""}`.trim(),
             email: student.email,
@@ -144,12 +166,14 @@ const studentService = {
             roleId: STUDENT_ROLE_ID,
           },
           { transaction }
-        );
+        ).then(async (user) => {
+          await student.update(
+            { userId: user.id },
+            { transaction }
+          );
+        });
 
-        await student.update(
-          { userId: user.id },
-          { transaction }
-        );
+        credentialsRequired = true;
       }
 
       await student.update(
@@ -162,13 +186,13 @@ const studentService = {
       return {
         student,
         email: student.email,
-    password: temporaryPassword,
-    credentialsRequired: Boolean(temporaryPassword),
-  };
-} catch (error) {
-  if (!transaction.finished) {
-    await transaction.rollback();
-  }
+        password: temporaryPassword,
+        credentialsRequired,
+      };
+    } catch (error) {
+      if (!transaction.finished) {
+        await transaction.rollback();
+      }
 
       throw error;
     }

@@ -1,4 +1,30 @@
+
 import certificateService from "../../services/hr/certificate.service.js";
+import { AuditLog } from "../../models/index.js";
+
+// Save activity log
+const logActivity = async ({
+  req,
+  action,
+  targetId,
+  targetName,
+  description,
+  type,
+}) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action,
+      targetType: "Certificate",
+      targetId: targetId || null,
+      targetName: targetName || "Certificate",
+      description,
+      type,
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
 
 // Download certificate PDF
 const downloadCertificate = async (req, res) => {
@@ -48,6 +74,15 @@ const uploadCertificate = async (req, res) => {
       type
     );
 
+    await logActivity({
+      req,
+      action: "UPLOAD_CERTIFICATE",
+      targetId: certificate.id,
+      targetName: type || "Student Certificate",
+      description: "Uploaded a student certificate",
+      type: "create",
+    });
+
     return res.status(201).json({
       success: true,
       message: "Certificate uploaded successfully",
@@ -67,6 +102,15 @@ const deleteCertificate = async (req, res) => {
     const { certificateId } = req.params;
 
     const result = await certificateService.deleteCertificate(certificateId);
+
+    await logActivity({
+      req,
+      action: "DELETE_CERTIFICATE",
+      targetId: certificateId,
+      targetName: "Certificate",
+      description: "Permanently deleted a certificate",
+      type: "delete",
+    });
 
     return res.status(200).json({
       success: true,

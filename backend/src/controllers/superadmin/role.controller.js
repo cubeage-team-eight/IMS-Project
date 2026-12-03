@@ -1,6 +1,36 @@
-import { Role } from "../../models/index.js";
 
+import { Role, AuditLog } from "../../models/index.js";
+
+// =========================
+// AUDIT LOG HELPER
+// =========================
+const logActivity = async ({
+  req,
+  action,
+  targetType,
+  targetId,
+  targetName,
+  description,
+  type,
+}) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action,
+      targetType,
+      targetId,
+      targetName,
+      description,
+      type,
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
+
+// =========================
 // CREATE ROLE
+// =========================
 export const create = async (req, res) => {
   try {
     const { name } = req.body;
@@ -23,8 +53,16 @@ export const create = async (req, res) => {
       });
     }
 
-    const role = await Role.create({
-      name,
+    const role = await Role.create({ name });
+
+    await logActivity({
+      req,
+      action: "CREATE_ROLE",
+      targetType: "Role",
+      targetId: role.id,
+      targetName: role.name,
+      description: "Created a new role",
+      type: "create",
     });
 
     return res.status(201).json({
@@ -40,7 +78,9 @@ export const create = async (req, res) => {
   }
 };
 
+// =========================
 // GET ALL ROLES
+// =========================
 export const getAll = async (req, res) => {
   try {
     const roles = await Role.findAll({
@@ -60,7 +100,9 @@ export const getAll = async (req, res) => {
   }
 };
 
+// =========================
 // GET ROLE BY ID
+// =========================
 export const getOne = async (req, res) => {
   try {
     const role = await Role.findByPk(req.params.id);
@@ -84,7 +126,9 @@ export const getOne = async (req, res) => {
   }
 };
 
+// =========================
 // UPDATE ROLE
+// =========================
 export const update = async (req, res) => {
   try {
     const { name } = req.body;
@@ -119,6 +163,16 @@ export const update = async (req, res) => {
     role.name = name;
     await role.save();
 
+    await logActivity({
+      req,
+      action: "UPDATE_ROLE",
+      targetType: "Role",
+      targetId: role.id,
+      targetName: role.name,
+      description: "Updated role details",
+      type: "update",
+    });
+
     return res.status(200).json({
       success: true,
       message: "Role updated successfully",
@@ -132,7 +186,9 @@ export const update = async (req, res) => {
   }
 };
 
+// =========================
 // DELETE ROLE
+// =========================
 export const remove = async (req, res) => {
   try {
     const role = await Role.findByPk(req.params.id);
@@ -144,7 +200,20 @@ export const remove = async (req, res) => {
       });
     }
 
+    const deletedRoleId = role.id;
+    const deletedRoleName = role.name;
+
     await role.destroy();
+
+    await logActivity({
+      req,
+      action: "DELETE_ROLE",
+      targetType: "Role",
+      targetId: deletedRoleId,
+      targetName: deletedRoleName,
+      description: "Deleted a role",
+      type: "delete",
+    });
 
     return res.status(200).json({
       success: true,

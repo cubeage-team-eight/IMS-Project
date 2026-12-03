@@ -6,6 +6,10 @@ import studentUploadController from "../../controllers/coordinator/studentUpload
 import uploadSpreadsheet from "../../config/uploadSpreadsheet.js";
 
 import authMiddleware from "../../middleware/auth.middleware.js";
+import roleMiddleware from "../../middleware/role.middleware.js";
+
+import * as reportsController from "../../controllers/coordinator/reports.controller.js";
+import certificateController from "../../controllers/coordinator/certificate.controller.js";
 
 const router = express.Router();
 
@@ -23,5 +27,52 @@ router.get("/students/:studentId", authMiddleware, studentController.getStudentB
 
 // Coordinator - Attendance
 router.get("/attendance", authMiddleware, attendanceController.getCollegeAttendance);
+
+// Coordinator - Certificates
+router.get(
+  "/certificates",
+  authMiddleware,
+  roleMiddleware("COLLEGE_COORDINATOR"),
+  certificateController.getCollegeCertificates
+);
+
+router.get(
+  "/certificates/:certificateId/download",
+  authMiddleware,
+  roleMiddleware("COLLEGE_COORDINATOR"),
+  certificateController.downloadCollegeCertificate
+);
+
+// =========================
+// COORDINATOR REPORTS
+// =========================
+
+router.get(
+  "/reports/attendance/:format",
+  authMiddleware,
+  roleMiddleware("COLLEGE_COORDINATOR"),
+  reportsController.downloadCoordinatorAttendanceReport
+);
+
+router.get(
+  "/reports/student-progress/:format",
+  authMiddleware,
+  roleMiddleware("COLLEGE_COORDINATOR"),
+  reportsController.downloadCoordinatorStudentProgressReport
+);
+
+router.get(
+  "/reports/internship-completion/:format",
+  authMiddleware,
+  roleMiddleware("COLLEGE_COORDINATOR"),
+  reportsController.downloadCoordinatorInternshipCompletionReport
+);
+
+router.get(
+  "/reports/college-summary/:format",
+  authMiddleware,
+  roleMiddleware("COLLEGE_COORDINATOR"),
+  reportsController.downloadCoordinatorCollegeSummaryReport
+);
 
 export default router;

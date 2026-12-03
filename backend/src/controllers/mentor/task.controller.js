@@ -1,9 +1,28 @@
 import taskService from "../../services/mentor/task.service.js";
+import { AuditLog } from "../../models/index.js";
+
+const logActivity = async (req, task) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action: "ASSIGN_TASK",
+      targetType: "Task",
+      targetId: task.id,
+      targetName: task.title || "Student Task",
+      description: `Assigned a task to a student`,
+      type: "CREATE",
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
 
 // Create and assign a task to a student
 const createTask = async (req, res) => {
   try {
     const task = await taskService.createTask(req.user.id, req.body);
+
+    await logActivity(req, task);
 
     return res.status(201).json({
       success: true,
@@ -53,7 +72,7 @@ const getTaskById = async (req, res) => {
   }
 };
 
-// Review a submitted task (approve/request revision)
+// Review a submitted task
 const reviewTask = async (req, res) => {
   try {
     const { taskId } = req.params;

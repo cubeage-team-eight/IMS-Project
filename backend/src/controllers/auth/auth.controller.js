@@ -172,9 +172,9 @@ import {
   getUserById,
 } from "../../services/auth.service.js";
 
-// =========================
+import { AuditLog } from "../../models/index.js";
+
 // REGISTER
-// =========================
 export const register = async (req, res) => {
   try {
     const { name, email, password, roleId } = req.body;
@@ -193,6 +193,21 @@ export const register = async (req, res) => {
       roleId,
     });
 
+    // Log successful registration
+    try {
+      await AuditLog.create({
+        userId: user.id,
+        action: "REGISTER_USER",
+        targetType: "User",
+        targetId: user.id,
+        targetName: user.name,
+        description: `New user ${user.name} registered`,
+        type: "CREATE",
+      });
+    } catch (logError) {
+      console.error("Audit Log Save Error:", logError.message);
+    }
+
     return res.status(201).json({
       success: true,
       message: "User registered successfully",
@@ -208,9 +223,7 @@ export const register = async (req, res) => {
   }
 };
 
-// =========================
 // LOGIN
-// =========================
 export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -227,14 +240,12 @@ export const login = async (req, res) => {
       password,
     });
 
-    
-   return res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Login successful",
       token: result.token,
       data: result,
     });
-
   } catch (error) {
     console.error("Login Error:", error.message);
 
@@ -245,9 +256,7 @@ export const login = async (req, res) => {
   }
 };
 
-// =========================
 // GET CURRENT USER
-// =========================
 export const getMe = async (req, res) => {
   try {
     const user = await getUserById(req.user.id);

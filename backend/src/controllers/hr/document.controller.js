@@ -1,10 +1,35 @@
+
 import {
   getDocumentsForHR,
   reviewDocument,
 } from "../../services/upload.service.js";
-import { Document } from "../../models/index.js";
+import { Document, AuditLog } from "../../models/index.js";
 
-// HR views submitted documents, optionally filtered by status
+// Save activity log
+const logActivity = async ({
+  req,
+  action,
+  targetId,
+  targetName,
+  description,
+  type,
+}) => {
+  try {
+    await AuditLog.create({
+      userId: req.user?.id || null,
+      action,
+      targetType: "Document",
+      targetId: targetId || null,
+      targetName: targetName || "Student Document",
+      description,
+      type,
+    });
+  } catch (error) {
+    console.error("Audit Log Save Error:", error.message);
+  }
+};
+
+// HR views submitted documents
 export const getDocuments = async (req, res) => {
   try {
     const documents = await getDocumentsForHR(req.query.status);
@@ -54,6 +79,19 @@ export const reviewStudentDocument = async (req, res) => {
       status,
       reviewReason
     );
+
+    const isApproved = status.toUpperCase() === "VERIFIED";
+
+    await logActivity({
+      req,
+      action: isApproved ? "APPROVE_DOCUMENT" : "REJECT_DOCUMENT",
+      targetId: document.id || req.params.id,
+      targetName: "Student Document",
+      description: isApproved
+        ? "Approved a student document"
+        : "Rejected a student document",
+      type: "update",
+    });
 
     return res.status(200).json({
       success: true,

@@ -7,7 +7,7 @@ import {
   update,
   remove,
   updateStatus,
-} from "../controllers/superAdmin/user.controller.js";
+} from "../controllers/superadmin/user.controller.js";
 
 import {
   create as createRole,
@@ -15,17 +15,17 @@ import {
   getOne as getOneRole,
   update as updateRole,
   remove as removeRole,
-} from "../controllers/superAdmin/role.controller.js";
+} from "../controllers/superadmin/role.controller.js";
 
 import {
   getDashboard,
   getSystemHealth,
-} from "../controllers/superAdmin/system.controller.js";
+} from "../controllers/superadmin/system.controller.js";
 
 import {
   get as getSettings,
   update as updateSettings,
-} from "../controllers/superAdmin/systemSettings.controller.js";
+} from "../controllers/superadmin/systemSettings.controller.js";
 import {
   createCoordinator,
   getAllCoordinators,
@@ -35,6 +35,7 @@ import {
 
 import authMiddleware from "../middleware/auth.middleware.js";
 import roleMiddleware from "../middleware/role.middleware.js";
+import { getAllActivityLogs } from "../controllers/superadmin/activityLog.controller.js";
 
 const router = express.Router();
 
@@ -76,5 +77,6 @@ router.post("/coordinators", createCoordinator);
 router.get("/coordinators", getAllCoordinators);
 router.get("/coordinators/:id", getCoordinatorById);
 router.put("/coordinators/:id", updateCoordinator);
+router.get("/activity-logs", getAllActivityLogs);
 
 export default router;

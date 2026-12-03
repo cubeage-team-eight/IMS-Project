@@ -158,6 +158,14 @@ export const hrService = {
     const response = await axiosInstance.delete(API_ENDPOINTS.HR.PROJECT_BY_ID(id));
     return response.data;
   },
+
+  permanentlyDeleteProject: async (id) => {
+    const response = await axiosInstance.delete(
+      `${API_ENDPOINTS.HR.PROJECT_BY_ID(id)}/permanent`
+    );
+    return response.data;
+  },
+
   assignToProject: async (projectId, students = [], mentors = []) => {
     const response = await axiosInstance.post(API_ENDPOINTS.HR.PROJECT_ASSIGN, {
       projectId,

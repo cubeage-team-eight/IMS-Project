@@ -69,6 +69,7 @@ import {
   getProjectById,
   updateProject,
   deleteProject,
+  permanentlyDeleteProject,
   assignToProject,
   unassignFromProject,
 } from "../../controllers/hr/project.controller.js";
@@ -80,6 +81,7 @@ import {
 } from "../../validations/project.validation.js";
 
 import certificateController from "../../controllers/hr/certificate.controller.js";
+import * as reportsController from "../../controllers/hr/reports.controller.js";
 import upload from "../../config/multer.js";
 
 const router = express.Router();
@@ -214,6 +216,7 @@ router.put(
   updateProject
 );
 router.delete("/projects/:id", deleteProject);
+router.delete("/projects/:id/permanent", permanentlyDeleteProject);
 
 router.get("/documents/stats", documentController.getDocumentStats);
 router.get("/documents", documentController.getDocuments);
@@ -222,5 +225,17 @@ router.patch(
   "/documents/:id/review",
   documentController.reviewStudentDocument
 );
+
+// =========================
+// HR REPORTS ROUTES
+// =========================
+
+router.get("/reports/attendance/:format", reportsController.downloadAttendanceReport);
+router.get("/reports/student/:format", reportsController.downloadStudentReport);
+router.get("/reports/mentor/:format", reportsController.downloadMentorReport);
+router.get("/reports/college/:format", reportsController.downloadCollegeReport);
+router.get("/reports/leave/:format", reportsController.downloadLeaveReport);
+router.get("/reports/performance/:format", reportsController.downloadPerformanceReport);
+router.get("/reports/certificate/:format", reportsController.downloadCertificateReport);
 
 export default router;
