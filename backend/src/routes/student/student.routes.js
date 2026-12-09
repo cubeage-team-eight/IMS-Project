@@ -92,6 +92,7 @@ import { getMyProjects } from "../../controllers/student/stdproject.controller.j
 import documentUpload from "../../config/documentUpload.js";
 
 import authMiddleware from "../../middleware/auth.middleware.js";
+import * as feedbackController from "../../controllers/student/feedback.controller.js";
 
 const router = express.Router();
 
@@ -140,5 +141,10 @@ router.post(
   authMiddleware,
   documentController.uploadDocument
 );
+
+// Student Feedback
+router.get("/feedback/internships", authMiddleware, feedbackController.getMyInternships);
+router.post("/feedback", authMiddleware, feedbackController.submitFeedback);
+router.get("/feedback", authMiddleware, feedbackController.getMyFeedback);
 
 export default router;

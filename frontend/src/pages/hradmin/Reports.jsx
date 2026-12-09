@@ -1,6 +1,7 @@
 
 import React, { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
+
 import { downloadReport } from "../../services/report.service";
 
 const reports = [
@@ -46,6 +47,19 @@ const reports = [
     description: "Issued certificates with QR code verification",
     formats: ["pdf"],
   },
+  {
+    key: "mentorFeedback",
+    title: "Mentor Feedback Report",
+    description: "Student feedback for all mentors",
+    formats: ["pdf"],
+    params: { type: "all" },
+  },
+  {
+    key: "companyFeedback",
+    title: "Company Feedback Report",
+    description: "Student-wise company feedback and ratings",
+    formats: ["pdf"],
+  },
 ];
 
 const formatStyles = {
@@ -68,7 +82,8 @@ export function ReportCard({
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm">
       <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
-      <p className="mt-1 text-xs text-slate-400 leading-snug">
+
+      <p className="mt-1 text-xs leading-snug text-slate-400">
         {description}
       </p>
 
@@ -89,6 +104,7 @@ export function ReportCard({
               ) : (
                 <Download size={12} strokeWidth={2.5} />
               )}
+
               {isLoading ? "Downloading..." : formatLabels[format]}
             </button>
           );
@@ -103,23 +119,30 @@ function HrReports() {
   const [message, setMessage] = useState("");
 
   const handleDownload = async (report, format) => {
-    const loadingKey = `${report.key}-${format}`;
+    const loadingKey = report.key;
 
     setLoading((prev) => ({
       ...prev,
-      [report.key]: format,
+      [loadingKey]: format,
     }));
+
     setMessage("");
 
     try {
-      await downloadReport("hr", report.key, format);
+      await downloadReport(
+        "hr",
+        report.key,
+        format,
+        report.params || {}
+      );
+
       setMessage(`${report.title} downloaded successfully.`);
     } catch (error) {
       setMessage(error.message || "Report download failed.");
     } finally {
       setLoading((prev) => ({
         ...prev,
-        [report.key]: null,
+        [loadingKey]: null,
       }));
     }
   };
@@ -152,7 +175,9 @@ function HrReports() {
               description={report.description}
               formats={report.formats}
               loadingFormat={loading[report.key]}
-              onDownload={(format) => handleDownload(report, format)}
+              onDownload={(format) =>
+                handleDownload(report, format)
+              }
             />
           ))}
         </div>

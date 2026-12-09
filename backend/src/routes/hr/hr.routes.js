@@ -230,12 +230,55 @@ router.patch(
 // HR REPORTS ROUTES
 // =========================
 
-router.get("/reports/attendance/:format", reportsController.downloadAttendanceReport);
-router.get("/reports/student/:format", reportsController.downloadStudentReport);
-router.get("/reports/mentor/:format", reportsController.downloadMentorReport);
-router.get("/reports/college/:format", reportsController.downloadCollegeReport);
-router.get("/reports/leave/:format", reportsController.downloadLeaveReport);
-router.get("/reports/performance/:format", reportsController.downloadPerformanceReport);
-router.get("/reports/certificate/:format", reportsController.downloadCertificateReport);
+router.get(
+  "/reports/attendance/:format",
+  reportsController.downloadAttendanceReport
+);
+
+router.get(
+  "/reports/student/:format",
+  reportsController.downloadStudentReport
+);
+
+router.get(
+  "/reports/mentor/:format",
+  reportsController.downloadMentorReport
+);
+
+router.get(
+  "/reports/college/:format",
+  reportsController.downloadCollegeReport
+);
+
+router.get(
+  "/reports/leave/:format",
+  reportsController.downloadLeaveReport
+);
+
+router.get(
+  "/reports/performance/:format",
+  reportsController.downloadPerformanceReport
+);
+
+router.get(
+  "/reports/certificate/:format",
+  reportsController.downloadCertificateReport
+);
+
+// =========================
+// HR-ONLY FEEDBACK REPORTS
+// =========================
+
+router.get(
+  "/reports/mentor-feedback/:format",
+  roleMiddleware("HR_ADMIN"),
+  reportsController.downloadMentorFeedbackReport
+);
+
+router.get(
+  "/reports/company-feedback/:format",
+  roleMiddleware("HR_ADMIN"),
+  reportsController.downloadCompanyFeedbackReport
+);
 
 export default router;

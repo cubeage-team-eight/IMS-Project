@@ -9,6 +9,8 @@ import {
   getLeaveReport,
   getPerformanceReport,
   getCertificateReport,
+  getMentorFeedbackReport,
+  getCompanyFeedbackReport,
 } from "../../services/reports/hr-reports.service.js";
 
 const REPORT_CONFIG = {
@@ -153,6 +155,7 @@ const REPORT_CONFIG = {
   },
 };
 
+// Existing report download handler
 const downloadReport = async (req, res, reportType, format) => {
   try {
     const config = REPORT_CONFIG[reportType];
@@ -172,7 +175,6 @@ const downloadReport = async (req, res, reportType, format) => {
     }
 
     const reportData = await config.service(req.query);
-
     const rows = reportData.rows || [];
 
     const filename = `ims-${reportType}-report-${Date.now()}`;
@@ -223,6 +225,88 @@ const downloadReport = async (req, res, reportType, format) => {
   }
 };
 
+// Dedicated feedback PDF download handler
+const downloadFeedbackReport = async (
+  req,
+  res,
+  reportType,
+  service,
+  title,
+  feedbackType
+) => {
+  try {
+    if (req.params.format !== "pdf") {
+      return res.status(400).json({
+        success: false,
+        message: "Only PDF format is supported for feedback reports",
+      });
+    }
+
+    if (feedbackType === "mentor") {
+      const type = req.query.type || "all";
+
+      if (!["individual", "all", "no-feedback"].includes(type)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid mentor feedback report type",
+        });
+      }
+
+      if (type === "individual" && !req.query.mentorId) {
+        return res.status(400).json({
+          success: false,
+          message: "Mentor ID is required for an individual report",
+        });
+      }
+
+      title =
+        type === "individual"
+          ? "Individual Mentor Feedback Report"
+          : type === "no-feedback"
+            ? "Mentors With No Feedback Report"
+            : "All Mentors Feedback Report";
+    }
+
+    const reportData =
+      feedbackType === "mentor"
+        ? await service({
+            ...req.query,
+            type: req.query.type || "all",
+          })
+        : await service();
+
+    const fileBuffer = await reportExportService.generateFeedbackPdfBuffer({
+      title,
+      type:
+        feedbackType === "company"
+          ? "company"
+          : req.query.type || "all",
+      rows: reportData.rows || [],
+    });
+
+    const filename = `ims-${reportType}-${Date.now()}.pdf`;
+
+    res.setHeader("Content-Type", "application/pdf");
+
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${filename}"`
+    );
+
+    res.setHeader("Content-Length", fileBuffer.length);
+
+    return res.status(200).send(fileBuffer);
+  } catch (error) {
+    console.error(`HR ${reportType} report error:`, error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to generate feedback report",
+    });
+  }
+};
+
+// Existing report handlers
 export const downloadAttendanceReport = (req, res) =>
   downloadReport(req, res, "attendance", req.params.format);
 
@@ -243,3 +327,24 @@ export const downloadPerformanceReport = (req, res) =>
 
 export const downloadCertificateReport = (req, res) =>
   downloadReport(req, res, "certificate", req.params.format);
+
+// New feedback report handlers
+export const downloadMentorFeedbackReport = (req, res) =>
+  downloadFeedbackReport(
+    req,
+    res,
+    "mentor-feedback",
+    getMentorFeedbackReport,
+    "Mentor Feedback Report",
+    "mentor"
+  );
+
+export const downloadCompanyFeedbackReport = (req, res) =>
+  downloadFeedbackReport(
+    req,
+    res,
+    "company-feedback",
+    getCompanyFeedbackReport,
+    "Company Feedback Report",
+    "company"
+  );
