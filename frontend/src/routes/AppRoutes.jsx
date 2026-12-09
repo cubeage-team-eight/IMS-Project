@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+﻿import { Routes, Route } from "react-router-dom";
 import { ROUTES } from "./routeConstants";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -6,7 +6,7 @@ import Home from "../pages/home/Home";
 
 // ================= AUTH =================
 import Login from "../pages/auth/Login";
-import SignUp from "../pages/auth/Signup";
+import SignUp from "../pages/auth/SignUp";
 import RoleSelection from "../pages/auth/RoleSelection";
 
 // ================= LAYOUTS =================
