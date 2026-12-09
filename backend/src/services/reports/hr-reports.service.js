@@ -11,6 +11,8 @@ import {
   Leave,
   Certificate,
   User,
+  Batch,
+  StudentFeedback,
 } from "../../models/index.js";
 
 const buildDateFilter = (filters = {}) => {
@@ -564,9 +566,159 @@ export const getCertificateReport = async (filters = {}) => {
   });
 
   return {
-    totalCertificates: rows.length,
+    totalCertificates: certificates.length,
     issued: rows.filter((row) => row.status === "ISSUED").length,
     revoked: rows.filter((row) => row.status === "REVOKED").length,
     rows,
   };
+};
+
+// =========================
+// STUDENT FEEDBACK REPORTS
+// =========================
+
+const getFeedbackRelatedData = async (feedbackRecords) => {
+  const studentIds = [...new Set(feedbackRecords.map((item) => item.studentId))];
+  const batchIds = [...new Set(feedbackRecords.map((item) => item.batchId))];
+  const mentorIds = [
+    ...new Set(feedbackRecords.map((item) => item.mentorId).filter(Boolean)),
+  ];
+
+  const [students, batches, mentors] = await Promise.all([
+    studentIds.length
+      ? Student.findAll({
+          where: { id: { [Op.in]: studentIds } },
+          raw: true,
+        })
+      : [],
+    batchIds.length
+      ? Batch.findAll({
+          where: { id: { [Op.in]: batchIds } },
+          raw: true,
+        })
+      : [],
+    mentorIds.length
+      ? Mentor.findAll({
+          where: { id: { [Op.in]: mentorIds } },
+          raw: true,
+        })
+      : [],
+  ]);
+
+  return {
+    studentMap: new Map(students.map((item) => [item.id, item])),
+    batchMap: new Map(batches.map((item) => [item.id, item])),
+    mentorMap: new Map(mentors.map((item) => [item.id, item])),
+  };
+};
+
+const mapFeedbackStudentDetails = (feedback, maps) => {
+  const student = maps.studentMap.get(feedback.studentId);
+  const batch = maps.batchMap.get(feedback.batchId);
+  const mentor = maps.mentorMap.get(feedback.mentorId);
+
+  return {
+    studentName: student
+      ? `${student.firstName} ${student.lastName || ""}`.trim()
+      : "-",
+    enrollmentNumber: student?.enrollmentNumber || "-",
+    studentEmail: student?.email || "-",
+    batchName: batch?.name || "-",
+    mentorName: mentor
+      ? `${mentor.firstName} ${mentor.lastName || ""}`.trim()
+      : "-",
+    submittedAt: feedback.createdAt,
+  };
+};
+
+// 8. Mentor Feedback Report
+export const getMentorFeedbackReport = async (filters = {}) => {
+  const type = filters.type || "all";
+
+  // Mentors who have not received any submitted mentor feedback
+  if (type === "no-feedback") {
+    const [mentors, feedback] = await Promise.all([
+      Mentor.findAll({
+        order: [["firstName", "ASC"]],
+        raw: true,
+      }),
+      StudentFeedback.findAll({
+        where: { mentorId: { [Op.not]: null } },
+        attributes: ["mentorId"],
+        raw: true,
+      }),
+    ]);
+
+    const submittedMentorIds = new Set(
+      feedback.map((item) => item.mentorId)
+    );
+
+    const rows = mentors
+      .filter((mentor) => !submittedMentorIds.has(mentor.id))
+      .map((mentor) => ({
+        mentorName: `${mentor.firstName} ${mentor.lastName || ""}`.trim(),
+        email: mentor.email || "-",
+        employeeId: mentor.employeeId || "-",
+        feedbackCount: 0,
+      }));
+
+    return { rows };
+  }
+
+  const where = {
+    mentorId: { [Op.not]: null },
+  };
+
+  if (type === "individual") {
+    if (!filters.mentorId) {
+      throw new Error("Mentor ID is required for an individual report");
+    }
+
+    where.mentorId = filters.mentorId;
+  } else if (type !== "all") {
+    throw new Error("Invalid mentor feedback report type");
+  }
+
+  const feedbackRecords = await StudentFeedback.findAll({
+    where,
+    order: [["mentorId", "ASC"], ["createdAt", "DESC"]],
+    raw: true,
+  });
+
+  const maps = await getFeedbackRelatedData(feedbackRecords);
+
+  const rows = feedbackRecords.map((feedback) => ({
+    mentorId: feedback.mentorId,
+    ...mapFeedbackStudentDetails(feedback, maps),
+    mentorCommunication: feedback.mentorCommunication,
+    mentorGuidance: feedback.mentorGuidance,
+    mentorAvailability: feedback.mentorAvailability,
+    mentorTechnicalSupport: feedback.mentorTechnicalSupport,
+    mentorExperience: feedback.mentorExperience || "-",
+    mentorSuggestions: feedback.mentorSuggestions || "-",
+  }));
+
+  return { rows };
+};
+
+// 9. Company Feedback Report
+export const getCompanyFeedbackReport = async () => {
+  const feedbackRecords = await StudentFeedback.findAll({
+    order: [["createdAt", "DESC"]],
+    raw: true,
+  });
+
+  const maps = await getFeedbackRelatedData(feedbackRecords);
+
+  const rows = feedbackRecords.map((feedback) => ({
+    ...mapFeedbackStudentDetails(feedback, maps),
+    companyEnvironment: feedback.companyEnvironment,
+    companyLearning: feedback.companyLearning,
+    companyTaskAllocation: feedback.companyTaskAllocation,
+    companyCollaboration: feedback.companyCollaboration,
+    companyExperience: feedback.companyExperience || "-",
+    companySuggestions: feedback.companySuggestions || "-",
+  }));
+
+  return { rows };
 };

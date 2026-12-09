@@ -7,4 +7,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  server: {
+    allowedHosts: [
+      'making-republicans-revised-player.trycloudflare.com',
+    ],
+  },
 })
