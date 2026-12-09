@@ -160,7 +160,6 @@ function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-[#0a0e1a] relative overflow-hidden">
-
       {/* Scattered star dots */}
       <div
         className="absolute inset-0 pointer-events-none opacity-[0.12]"
@@ -312,8 +311,7 @@ function Login() {
                 Sign up
               </Link>
             </p>
-
-          </form>
+        </form>
         </div>
       </div>
     </div>
@@ -321,6 +319,5 @@ function Login() {
 }
 
 export default Login;
-
 
 

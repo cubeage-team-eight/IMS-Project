@@ -14,16 +14,16 @@ const MAX_ATTEMPTS = 10;
 const BATCH_SIZE = 25;
 
 const HEADERS = [
-  // "Attendance ID",
+  "Attendance ID",
   "Date",
-  "Check-in Time ",
+  "Check-in Time (IST)",
   "Student Name",
-  // "Enrollment Number",
+  "Enrollment Number",
   "Email",
   "Batch",
   "Subject",
   "Status",
-  // "Attendance Method",
+  "Attendance Method",
   "Photo",
 ];
 

@@ -1,6 +1,7 @@
 
 import cloudinary from "../../config/cloudinary.js";
-import { AuditLog } from "../../models/index.js";
+import { AuditLog, QRSession } from "../../models/index.js";
+import { refreshMonthlyAttendanceSheet } from "../../services/attendanceMonthlySheets.service.js";
 
 import {
   getMentorBatches,
@@ -63,6 +64,7 @@ const sendError = (res, error) => {
       "This QR code is not assigned to your batch.",
       "Active batch not assigned to this mentor.",
       "Valid subject name is required.",
+      "Session type must be MORNING or EVENING.",
       "Duration must be between 1 and 60 minutes.",
       "A valid secure photo URL is required.",
     ].includes(message)
@@ -81,6 +83,28 @@ const sendError = (res, error) => {
   });
 };
 
+// Refresh monthly sheet without affecting the main attendance operation
+const triggerMonthlyRegisterRefresh = ({ batchId, date = new Date() }) => {
+  try {
+    const dateValue =
+      date instanceof Date ? date : new Date(`${date}T12:00:00+05:30`);
+
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+    }).formatToParts(dateValue);
+
+    const year = Number(parts.find((part) => part.type === "year").value);
+    const month = Number(parts.find((part) => part.type === "month").value);
+
+    refreshMonthlyAttendanceSheet({ batchId, year, month }).catch((error) => {
+      console.error("Monthly attendance sheet refresh failed:", error.message);
+    });
+  } catch (error) {
+    console.error("Monthly attendance refresh trigger failed:", error.message);
+  }
+};
 // Mentor: get assigned batches
 export const getBatches = async (req, res) => {
   try {
@@ -98,12 +122,12 @@ export const getBatches = async (req, res) => {
 // Mentor: create QR attendance session
 export const createSession = async (req, res) => {
   try {
-    const { batchId, subject, durationMinutes } = req.body;
+    const { batchId, subject, durationMinutes, sessionType } = req.body;
 
-    if (!batchId || !subject) {
+   if (!batchId || !subject || !sessionType) {
       return res.status(400).json({
         success: false,
-        message: "Batch and subject are required.",
+        message: "Batch, subject and session type are required.",
       });
     }
 
@@ -112,7 +136,10 @@ export const createSession = async (req, res) => {
       batchId,
       subject,
       durationMinutes,
+      sessionType,
     });
+
+    triggerMonthlyRegisterRefresh({ batchId: session.batch.id });
 
     await logActivity({
       req,
@@ -233,6 +260,19 @@ export const markAttendance = async (req, res) => {
       token,
       photoUrl,
     });
+    try {
+      const qrSession = await QRSession.findByPk(attendance.qrSessionId, {
+        attributes: ["batchId"],
+      });
+      if (qrSession) {
+        triggerMonthlyRegisterRefresh({
+          batchId: qrSession.batchId,
+          date: attendance.date,
+        });
+      }
+    } catch (refreshError) {
+      console.error("Monthly attendance refresh lookup failed:", refreshError.message);
+    }
 
     await logActivity({
       req,

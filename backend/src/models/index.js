@@ -1,4 +1,4 @@
-
+﻿
 import User from "./User.js";
 import Role from "./Role.js";
 import College from "./College.js";
@@ -15,6 +15,7 @@ import Document from "./Document.js";
 import DailyReport from "./DailyReport.js";
 import Certificate from "./Certificate.js";
 import Leave from "./Leave.js";
+import Holiday from "./Holiday.js";
 import PerformanceEvaluation from "./PerformanceEvaluation.js";
 import StudentFeedback from "./StudentFeedback.js";
 
@@ -24,7 +25,7 @@ import QRSession from "./QRSession.js";
 import AttendanceSyncOutbox from "./AttendanceSyncOutbox.js";
 import AuditLog from "./AuditLog.js";
 
-// College → Coordinators
+// College â†’ Coordinators
 College.hasMany(CollegeCoordinator, {
   foreignKey: "collegeId",
   as: "coordinators",
@@ -35,7 +36,27 @@ CollegeCoordinator.belongsTo(College, {
   as: "college",
 });
 
-// User → AuditLog
+// User â†’ AuditLog
+User.hasMany(Holiday, {
+  foreignKey: "createdBy",
+  as: "createdHolidays",
+});
+
+Holiday.belongsTo(User, {
+  foreignKey: "createdBy",
+  as: "creator",
+});
+
+Holiday.belongsTo(Batch, {
+  foreignKey: "batchId",
+  as: "batch",
+});
+
+Batch.hasMany(Holiday, {
+  foreignKey: "batchId",
+  as: "holidays",
+});
+
 User.hasMany(AuditLog, {
   foreignKey: "userId",
   as: "activities",
@@ -46,7 +67,7 @@ AuditLog.belongsTo(User, {
   as: "user",
 });
 
-// User → Role
+// User â†’ Role
 Role.hasMany(User, {
   foreignKey: "roleId",
   as: "users",
@@ -57,7 +78,7 @@ User.belongsTo(Role, {
   as: "role",
 });
 
-// User → Student
+// User â†’ Student
 User.hasOne(Student, {
   foreignKey: "userId",
   as: "studentProfile",
@@ -68,7 +89,7 @@ Student.belongsTo(User, {
   as: "user",
 });
 
-// College → Students
+// College â†’ Students
 College.hasMany(Student, {
   foreignKey: "collegeId",
   as: "students",
@@ -79,7 +100,7 @@ Student.belongsTo(College, {
   as: "college",
 });
 
-// Batch → Mentor
+// Batch â†’ Mentor
 Batch.belongsTo(Mentor, {
   foreignKey: "mentorId",
   as: "mentor",
@@ -90,7 +111,7 @@ Mentor.hasMany(Batch, {
   as: "batches",
 });
 
-// Batch → BatchStudent
+// Batch â†’ BatchStudent
 Batch.hasMany(BatchStudent, {
   foreignKey: "batchId",
   as: "batchStudents",
@@ -111,7 +132,7 @@ Student.hasMany(BatchStudent, {
   as: "batchAssignments",
 });
 
-// Student → Documents
+// Student â†’ Documents
 Student.hasMany(Document, {
   foreignKey: "studentId",
   as: "documents",
@@ -122,7 +143,7 @@ Document.belongsTo(Student, {
   as: "student",
 });
 
-// Document → Reviewer
+// Document â†’ Reviewer
 Document.belongsTo(User, {
   foreignKey: "reviewedBy",
   as: "reviewer",
@@ -133,7 +154,7 @@ User.hasMany(Document, {
   as: "reviewedDocuments",
 });
 
-// Mentor ↔ Student
+// Mentor â†” Student
 Mentor.belongsToMany(Student, {
   through: MentorStudent,
   foreignKey: "mentorId",
@@ -159,7 +180,7 @@ MentorStudent.belongsTo(Mentor, {
   as: "mentor",
 });
 
-// Project ↔ Student
+// Project â†” Student
 Project.belongsToMany(Student, {
   through: ProjectStudent,
   foreignKey: "projectId",
@@ -174,7 +195,7 @@ Student.belongsToMany(Project, {
   as: "projects",
 });
 
-// Project ↔ Mentor
+// Project â†” Mentor
 Project.belongsToMany(Mentor, {
   through: ProjectMentor,
   foreignKey: "projectId",
@@ -189,7 +210,7 @@ Mentor.belongsToMany(Project, {
   as: "projects",
 });
 
-// QRSession → Mentor
+// QRSession â†’ Mentor
 QRSession.belongsTo(Mentor, {
   foreignKey: "mentorId",
   as: "mentor",
@@ -200,7 +221,7 @@ Mentor.hasMany(QRSession, {
   as: "qrSessions",
 });
 
-// QRSession → Batch
+// QRSession â†’ Batch
 QRSession.belongsTo(Batch, {
   foreignKey: "batchId",
   as: "batch",
@@ -211,7 +232,7 @@ Batch.hasMany(QRSession, {
   as: "qrSessions",
 });
 
-// QRSession → Attendance
+// QRSession â†’ Attendance
 QRSession.hasMany(Attendance, {
   foreignKey: "qrSessionId",
   as: "attendanceRecords",
@@ -222,7 +243,7 @@ Attendance.belongsTo(QRSession, {
   as: "qrSession",
 });
 
-// Attendance → Student
+// Attendance â†’ Student
 Attendance.belongsTo(Student, {
   foreignKey: "studentId",
   as: "student",
@@ -272,6 +293,7 @@ export {
   DailyReport,
   Certificate,
   Leave,
+  Holiday,
   PerformanceEvaluation,
   StudentFeedback,
   Attendance,
@@ -279,3 +301,4 @@ export {
   AttendanceSyncOutbox,
   AuditLog,
 };
+

@@ -38,6 +38,12 @@ export const hrService = {
     const response = await axiosInstance.get(API_ENDPOINTS.HR.BATCH_BY_ID(id));
     return response.data;
   },
+  getBatchAttendanceSheetLinks: async (id) => {
+    const response = await axiosInstance.get(
+      API_ENDPOINTS.HR.BATCH_ATTENDANCE_SHEETS(id)
+    );
+    return response.data;
+  },
   updateBatch: async (id, data) => {
     const response = await axiosInstance.put(API_ENDPOINTS.HR.BATCH_BY_ID(id), data);
     return response.data;
@@ -54,6 +60,31 @@ export const hrService = {
     return response.data;
   },
 
+    // Holiday Management
+  getAllHolidays: async () => {
+    const response = await axiosInstance.get(API_ENDPOINTS.HR.HOLIDAYS);
+    return response.data;
+  },
+  createHoliday: async (data) => {
+    const response = await axiosInstance.post(API_ENDPOINTS.HR.HOLIDAYS, data);
+    return response.data;
+  },
+  updateHoliday: async (id, data) => {
+    const response = await axiosInstance.put(API_ENDPOINTS.HR.HOLIDAY_BY_ID(id), data);
+    return response.data;
+  },
+  deleteHoliday: async (id) => {
+    const response = await axiosInstance.delete(API_ENDPOINTS.HR.HOLIDAY_BY_ID(id));
+    return response.data;
+  },
+
+  // Monthly Attendance Register
+  getMonthlyAttendanceRegister: async (params) => {
+    const response = await axiosInstance.get(API_ENDPOINTS.HR.ATTENDANCE_REGISTER, {
+      params,
+    });
+    return response.data;
+  },
   // Students
   createStudent: async (data) => {
     const response = await axiosInstance.post(API_ENDPOINTS.HR.STUDENTS, data);

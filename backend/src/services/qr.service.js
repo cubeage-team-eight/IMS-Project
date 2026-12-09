@@ -1,4 +1,4 @@
-import { Op } from "sequelize";
+﻿import { Op } from "sequelize";
 import crypto from "crypto";
 import {
   Attendance,
@@ -139,6 +139,7 @@ export async function createQrSession({
   userId,
   batchId,
   subject,
+  sessionType,
   durationMinutes = 10,
 }) {
   const mentor = await getMentor(userId);
@@ -172,6 +173,12 @@ if (batch.status === "COMPLETED") {
     throw new Error("Valid subject name is required.");
   }
 
+  const cleanSessionType = String(sessionType || "").trim().toUpperCase();
+
+  if (!["MORNING", "EVENING"].includes(cleanSessionType)) {
+    throw new Error("Session type must be MORNING or EVENING.");
+  }
+
   const minutes = Number(durationMinutes);
 
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > 60) {
@@ -195,6 +202,7 @@ if (batch.status === "COMPLETED") {
     batchName: batch.name,
     originalBatchId: batch.id,
     subject: cleanSubject,
+    sessionType: cleanSessionType,
     expiresAt,
   });
 
@@ -371,6 +379,7 @@ export async function getMentorSessionList(userId) {
       "id",
       "batchId",
       "subject",
+      "sessionType",
       "expiresAt",
       "closedAt",
       "createdAt",
@@ -415,6 +424,7 @@ export async function getStudentSessionList(userId) {
       "id",
       "batchId",
       "subject",
+      "sessionType",
       "expiresAt",
       "createdAt",
       "encryptedToken",
@@ -443,9 +453,13 @@ export async function getStudentSessionList(userId) {
       batchId: session.batchId,
       batch: session.batch,
       subject: session.subject,
+      sessionType: session.sessionType,
       expiresAt: session.expiresAt,
       createdAt: session.createdAt,
       attendanceUrl: `${frontendUrl}/student/attendance?session=${encodeURIComponent(token)}`,
     };
   });
 }
+
+
+
