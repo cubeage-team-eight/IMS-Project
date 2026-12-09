@@ -1,4 +1,4 @@
-
+﻿
 import express from "express";
 
 import authMiddleware from "../../middleware/auth.middleware.js";
@@ -82,6 +82,15 @@ import {
 
 import certificateController from "../../controllers/hr/certificate.controller.js";
 import * as reportsController from "../../controllers/hr/reports.controller.js";
+import {
+  createHoliday,
+  getAllHolidays,
+  getHolidayById,
+  updateHoliday,
+  deleteHoliday,
+} from "../../controllers/hr/holiday.controller.js";
+import { getMonthlyAttendanceRegister } from "../../controllers/hr/attendanceRegister.controller.js";
+import { getBatchAttendanceSheetLinksController } from "../../controllers/hr/attendanceSheets.controller.js";
 import upload from "../../config/multer.js";
 
 const router = express.Router();
@@ -281,4 +290,19 @@ router.get(
   reportsController.downloadCompanyFeedbackReport
 );
 
+// =========================
+// HOLIDAY MANAGEMENT ROUTES
+// =========================
+
+router.post("/holidays", createHoliday);
+router.get("/holidays", getAllHolidays);
+router.get("/attendance-register", getMonthlyAttendanceRegister);
+router.get("/batches/:batchId/attendance-sheets", getBatchAttendanceSheetLinksController);
+router.get("/holidays/:id", getHolidayById);
+router.put("/holidays/:id", updateHoliday);
+router.delete("/holidays/:id", deleteHoliday);
+
 export default router;
+
+
+

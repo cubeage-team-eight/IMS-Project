@@ -58,6 +58,7 @@ export const API_ENDPOINTS = {
     // Batches
     BATCHES: "/hr/batches",
     BATCH_BY_ID: (id) => `/hr/batches/${id}`,
+    BATCH_ATTENDANCE_SHEETS: (id) => `/hr/batches/${id}/attendance-sheets`,
     BATCH_ASSIGN_STUDENT: "/hr/batches/assign-student",
 
     // Students
@@ -84,6 +85,13 @@ export const API_ENDPOINTS = {
     PROJECT_BY_ID: (id) => `/hr/projects/${id}`,
     PROJECT_ASSIGN: "/hr/projects/assign",
     PROJECT_UNASSIGN: "/hr/projects/unassign",
+
+        // Holiday Management
+    HOLIDAYS: "/hr/holidays",
+    HOLIDAY_BY_ID: (id) => `/hr/holidays/${id}`,
+
+    // Monthly Attendance Register
+    ATTENDANCE_REGISTER: "/hr/attendance-register",
   },
 
   STUDENT: {

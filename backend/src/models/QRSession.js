@@ -1,4 +1,4 @@
-
+﻿
 import { DataTypes } from "sequelize";
 import { sequelize } from "../config/database.js";
 
@@ -52,6 +52,12 @@ const QRSession = sequelize.define(
       allowNull: false,
     },
 
+    sessionType: {
+      type: DataTypes.STRING(20),
+      allowNull: false,
+      defaultValue: "UNKNOWN",
+    },
+
     expiresAt: {
       type: DataTypes.DATE,
       allowNull: false,
@@ -69,3 +75,4 @@ const QRSession = sequelize.define(
 );
 
 export default QRSession;
+

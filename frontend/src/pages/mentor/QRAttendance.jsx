@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import {
   Clock3,
@@ -11,7 +11,7 @@ import {
 import { qrAttendanceService } from "../../services/qrAttendance.service";
 
 const formatDate = (value) => {
-  if (!value) return "—";
+  if (!value) return "â€”";
 
   return new Date(value).toLocaleString("en-IN", {
     dateStyle: "medium",
@@ -28,6 +28,7 @@ const QRAttendance = () => {
   const [batchId, setBatchId] = useState("");
   const [subject, setSubject] = useState("");
   const [duration, setDuration] = useState(10);
+  const [sessionType, setSessionType] = useState("MORNING");
 
   const [activeSession, setActiveSession] = useState(null);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
@@ -115,6 +116,7 @@ const QRAttendance = () => {
         batchId,
         subject: subject.trim(),
         durationMinutes: Number(duration),
+        sessionType,
       });
 
       setActiveSession(response.data);
@@ -229,6 +231,21 @@ const QRAttendance = () => {
           </label>
 
           <label className="block text-sm font-medium text-slate-700">
+            Session Type
+
+            <select
+              required
+              value={sessionType}
+              onChange={(event) => setSessionType(event.target.value)}
+              disabled={creating || loading}
+              className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5"
+            >
+              <option value="MORNING">Morning</option>
+              <option value="EVENING">Evening</option>
+            </select>
+          </label>
+
+          <label className="block text-sm font-medium text-slate-700">
             QR Validity
 
             <select
@@ -282,6 +299,14 @@ const QRAttendance = () => {
 
               <p className="text-sm text-slate-500">
                 {activeSession.batch?.name || "Assigned Batch"}
+              </p>
+
+              <p className="text-sm font-medium text-slate-600">
+                Session: {activeSession.sessionType === "MORNING"
+                  ? "Morning"
+                  : activeSession.sessionType === "EVENING"
+                    ? "Evening"
+                    : "Unknown"}
               </p>
 
               <div className="my-4 flex items-center justify-center gap-2 text-orange-700">
@@ -392,6 +417,7 @@ const QRAttendance = () => {
                 <tr className="border-b text-xs uppercase text-slate-500">
                   <th className="py-3">Batch</th>
                   <th>Subject</th>
+                  <th>Session Type</th>
                   <th>Created</th>
                   <th>Expires</th>
                   <th>Status</th>
@@ -415,9 +441,16 @@ const QRAttendance = () => {
                       className="border-b last:border-0"
                     >
                       <td className="py-3">
-                        {session.batch?.name || "—"}
+                        {session.batch?.name || "â€”"}
                       </td>
                       <td>{session.subject}</td>
+                  <td>
+                    {session.sessionType === "MORNING"
+                      ? "Morning"
+                      : session.sessionType === "EVENING"
+                        ? "Evening"
+                        : "Unknown"}
+                  </td>
                       <td>{formatDate(session.createdAt)}</td>
                       <td>{formatDate(session.expiresAt)}</td>
                       <td>{status}</td>
@@ -434,3 +467,9 @@ const QRAttendance = () => {
 };
 
 export default QRAttendance;
+
+
+
+
+
+
