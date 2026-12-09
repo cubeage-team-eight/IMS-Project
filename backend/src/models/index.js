@@ -16,6 +16,7 @@ import DailyReport from "./DailyReport.js";
 import Certificate from "./Certificate.js";
 import Leave from "./Leave.js";
 import PerformanceEvaluation from "./PerformanceEvaluation.js";
+import StudentFeedback from "./StudentFeedback.js";
 
 // QR Attendance Models
 import Attendance from "./Attendance.js";
@@ -232,6 +233,28 @@ Student.hasMany(Attendance, {
   as: "attendanceRecords",
 });
 
+// Student → Feedback
+Student.hasMany(StudentFeedback, {
+  foreignKey: "studentId",
+  as: "feedbacks",
+});
+
+StudentFeedback.belongsTo(Student, {
+  foreignKey: "studentId",
+  as: "student",
+});
+
+// Batch → Student Feedback
+Batch.hasMany(StudentFeedback, {
+  foreignKey: "batchId",
+  as: "feedbacks",
+});
+
+StudentFeedback.belongsTo(Batch, {
+  foreignKey: "batchId",
+  as: "batch",
+});
+
 export {
   User,
   Role,
@@ -250,6 +273,7 @@ export {
   Certificate,
   Leave,
   PerformanceEvaluation,
+  StudentFeedback,
   Attendance,
   QRSession,
   AttendanceSyncOutbox,

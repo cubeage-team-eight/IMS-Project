@@ -10,6 +10,8 @@ const reportEndpoints = {
     leave: "hr/reports/leave",
     performance: "hr/reports/performance",
     certificate: "hr/reports/certificate",
+    mentorFeedback: "hr/reports/mentor-feedback",
+    companyFeedback: "hr/reports/company-feedback",
   },
   coordinator: {
     attendance: "coordinator/reports/attendance",
@@ -19,7 +21,12 @@ const reportEndpoints = {
   },
 };
 
-export const downloadReport = async (role, reportKey, format) => {
+export const downloadReport = async (
+  role,
+  reportKey,
+  format,
+  params = {}
+) => {
   const endpoint = reportEndpoints[role]?.[reportKey];
 
   if (!endpoint) {
@@ -34,10 +41,11 @@ export const downloadReport = async (role, reportKey, format) => {
     const apiFormat = format === "excel" ? "xlsx" : "pdf";
 
     const response = await axiosInstance.get(
-    `/${endpoint}/${apiFormat}`,
-    {
+      `/${endpoint}/${apiFormat}`,
+      {
         responseType: "blob",
-    }
+        params,
+      }
     );
 
     const blob = new Blob([response.data], {
@@ -50,7 +58,7 @@ export const downloadReport = async (role, reportKey, format) => {
     const contentDisposition =
       response.headers["content-disposition"];
 
-    let filename = `${reportKey}.${format === "excel" ? "xlsx" : "pdf"}`;
+    let filename = `${reportKey}.${apiFormat}`;
 
     if (contentDisposition) {
       const match = contentDisposition.match(

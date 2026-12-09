@@ -1,13 +1,12 @@
 
-import dotenv from "dotenv";
+import "dotenv/config";
+
 import app from "./app.js";
 import { connectDB, sequelize } from "./config/database.js";
 import seedRoles from "./seeders/role.seeder.js";
 
 import "./models/index.js";
 import { startAttendanceSheetsSync } from "./services/attendanceSheetsSync.service.js";
-
-dotenv.config();
 
 const PORT = process.env.PORT || 5000;
 
