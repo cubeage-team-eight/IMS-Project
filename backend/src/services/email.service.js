@@ -1,4 +1,4 @@
-import transporter from "../config/email.js";
+﻿import transporter from "../config/email.js";
 
 export const sendStudentCredentials = async ({
   email,
@@ -12,11 +12,11 @@ export const sendStudentCredentials = async ({
   await transporter.sendMail({
     from: `"IMS Support" <${process.env.EMAIL_USER}>`,
     to: email,
-    subject: "Your IMS Student Account is Approved",
+    subject: "Your IMS Student Account Credentials",
     html: `
       <h2>Welcome to IMS, ${name}!</h2>
 
-      <p>Your student account has been approved successfully.</p>
+      <p>Your student account has been successfully created or approved.</p>
 
       <h3>Your Login Credentials</h3>
 

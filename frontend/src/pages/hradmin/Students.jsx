@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { hrService } from '../../services/hr.service';
 
 const initialState = {
@@ -350,7 +350,7 @@ function Students() {
         );
       }
 
-      setSuccessMsg("Student registered successfully!");
+      setSuccessMsg(res.message || "Student registered successfully!");
       resetForm();
 
     } catch (err) {
@@ -403,3 +403,4 @@ function Students() {
 }
 
 export default Students;
+
