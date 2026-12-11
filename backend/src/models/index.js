@@ -8,6 +8,7 @@ import BatchStudent from "./BatchStudent.js";
 import Mentor from "./mentor/mentor.js";
 import MentorStudent from "./mentor/MentorStudent.js";
 import CollegeCoordinator from "./coordinator/CollegeCoordinator.js";
+import CollegeCoordinatorInvitation from "./CollegeCoordinatorInvitation.js";
 import Project from "./project/Project.js";
 import ProjectStudent from "./project/ProjectStudent.js";
 import ProjectMentor from "./project/ProjectMentor.js";
@@ -34,6 +35,58 @@ College.hasMany(CollegeCoordinator, {
 CollegeCoordinator.belongsTo(College, {
   foreignKey: "collegeId",
   as: "college",
+});
+
+User.hasOne(CollegeCoordinator, {
+  foreignKey: "userId",
+  as: "collegeCoordinatorProfile",
+});
+
+CollegeCoordinator.belongsTo(User, {
+  foreignKey: "userId",
+  as: "user",
+});
+
+College.hasMany(CollegeCoordinatorInvitation, {
+  foreignKey: "collegeId",
+  as: "coordinatorInvitations",
+  onUpdate: "CASCADE",
+  onDelete: "CASCADE",
+});
+
+CollegeCoordinatorInvitation.belongsTo(College, {
+  foreignKey: "collegeId",
+  as: "college",
+  onUpdate: "CASCADE",
+  onDelete: "CASCADE",
+});
+
+Role.hasMany(CollegeCoordinatorInvitation, {
+  foreignKey: "roleId",
+  as: "coordinatorInvitations",
+  onUpdate: "CASCADE",
+  onDelete: "RESTRICT",
+});
+
+CollegeCoordinatorInvitation.belongsTo(Role, {
+  foreignKey: "roleId",
+  as: "role",
+  onUpdate: "CASCADE",
+  onDelete: "RESTRICT",
+});
+
+User.hasMany(CollegeCoordinatorInvitation, {
+  foreignKey: "createdBy",
+  as: "createdCoordinatorInvitations",
+  onUpdate: "CASCADE",
+  onDelete: "SET NULL",
+});
+
+CollegeCoordinatorInvitation.belongsTo(User, {
+  foreignKey: "createdBy",
+  as: "inviter",
+  onUpdate: "CASCADE",
+  onDelete: "SET NULL",
 });
 
 // User â†’ AuditLog
@@ -284,6 +337,7 @@ export {
   Mentor,
   MentorStudent,
   CollegeCoordinator,
+  CollegeCoordinatorInvitation,
   Project,
   ProjectStudent,
   ProjectMentor,

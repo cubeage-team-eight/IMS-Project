@@ -8,6 +8,13 @@ export const hrService = {
     const response = await axiosInstance.post(API_ENDPOINTS.HR.COLLEGES, data);
     return response.data;
   },
+  inviteCollegeCoordinators: async (collegeId, emails) => {
+    const response = await axiosInstance.post(
+      API_ENDPOINTS.HR.COLLEGE_COORDINATOR_INVITATIONS(collegeId),
+      { emails }
+    );
+    return response.data;
+  },
   getAllColleges: async () => {
     const response = await axiosInstance.get(API_ENDPOINTS.HR.COLLEGES);
     return response.data;

@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { getProtectedRouteAccess } from "../utils/protectedRouteAccess";
 
 const ProtectedRoute = ({ allowedRole, loginPath, fallbackPath }) => {
   const { user, loading } = useAuth();
@@ -10,11 +11,18 @@ const ProtectedRoute = ({ allowedRole, loginPath, fallbackPath }) => {
     return <div>Loading...</div>;
   }
 
+  const access = getProtectedRouteAccess({
+    user,
+    allowedRole,
+    loginPath,
+    fallbackPath,
+  });
+
   // Preserve the original URL, including QR session query
-  if (!user) {
+  if (access.status === "unauthenticated") {
     return (
       <Navigate
-        to={loginPath}
+        to={access.redirectTo}
         state={{ from: location }}
         replace
       />
@@ -22,16 +30,11 @@ const ProtectedRoute = ({ allowedRole, loginPath, fallbackPath }) => {
   }
 
   // Prevent users from accessing another role's routes
-  const userRole =
-    typeof user.role === "object"
-      ? user.role?.name
-      : user.role;
-
-  if (userRole !== allowedRole) {
-    return <Navigate to={fallbackPath} replace />;
+  if (access.status === "forbidden") {
+    return <Navigate to={access.redirectTo} replace />;
   }
 
-    return <Outlet />;
-  };
+  return <Outlet />;
+};
 
 export default ProtectedRoute;

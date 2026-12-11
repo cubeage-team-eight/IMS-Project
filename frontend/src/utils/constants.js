@@ -26,6 +26,11 @@ export const API_ENDPOINTS = {
     ME: "/auth/me",
   },
 
+  COLLEGE_COORDINATOR_INVITATIONS: {
+    VERIFY: "/college-coordinator-invitations/verify",
+    ACCEPT: "/college-coordinator-invitations/accept",
+  },
+
   MENTOR: {
     STUDENTS: "/mentor/students",
     STUDENT_BY_ID: (id) => `/mentor/students/${id}`,
@@ -54,6 +59,8 @@ export const API_ENDPOINTS = {
     // Colleges
     COLLEGES: "/hr/colleges",
     COLLEGE_BY_ID: (id) => `/hr/colleges/${id}`,
+    COLLEGE_COORDINATOR_INVITATIONS: (id) =>
+      `/hr/colleges/${id}/coordinator-invitations`,
 
     // Batches
     BATCHES: "/hr/batches",
