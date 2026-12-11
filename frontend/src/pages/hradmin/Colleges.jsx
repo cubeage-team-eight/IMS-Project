@@ -2,6 +2,11 @@
 import React, { useEffect, useState } from "react";
 import { X, Trash2 } from "lucide-react";
 import { hrService } from "../../services/hr.service";
+import CollegeCoordinatorFields from "../../components/forms/hradmin/CollegeCoordinatorFields";
+import { validateCoordinatorEmails } from "../../utils/collegeCoordinatorInvitations";
+import {
+  saveCollegeWithCoordinatorInvitations,
+} from "../../services/collegeCoordinatorInvitationFlow.service";
 
 // Status Badge
 function StatusBadge({ isActive }) {
@@ -44,8 +49,13 @@ function AddCollegeForm({
   editingCollege,
 }) {
   const [form, setForm] = useState(initialState);
+  const [coordinatorEmails, setCoordinatorEmails] = useState([]);
+  const [coordinatorEmailErrors, setCoordinatorEmailErrors] = useState([]);
 
   useEffect(() => {
+    setCoordinatorEmails([]);
+    setCoordinatorEmailErrors([]);
+
     if (editingCollege) {
       setForm({
         name: editingCollege.name || "",
@@ -63,11 +73,34 @@ function AddCollegeForm({
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
   };
 
-  const handleClear = () => setForm(initialState);
+  const handleCoordinatorEmailsChange = (emails) => {
+    setCoordinatorEmails(emails);
+
+    if (coordinatorEmailErrors.some(Boolean)) {
+      setCoordinatorEmailErrors(validateCoordinatorEmails(emails));
+    }
+  };
+
+  const handleClear = () => {
+    setForm(initialState);
+    setCoordinatorEmails([]);
+    setCoordinatorEmailErrors([]);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit?.(form);
+
+    const emailErrors = editingCollege
+      ? []
+      : validateCoordinatorEmails(coordinatorEmails);
+
+    setCoordinatorEmailErrors(emailErrors);
+
+    if (emailErrors.some(Boolean)) {
+      return;
+    }
+
+    onSubmit?.(form, editingCollege ? [] : coordinatorEmails);
   };
 
   return (
@@ -78,7 +111,7 @@ function AddCollegeForm({
         </p>
       )}
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
           <div>
             <FieldLabel>College Name</FieldLabel>
@@ -136,6 +169,15 @@ function AddCollegeForm({
             </select>
           </div>
         </div>
+
+        {!editingCollege && (
+          <CollegeCoordinatorFields
+            emails={coordinatorEmails}
+            emailErrors={coordinatorEmailErrors}
+            onChange={handleCoordinatorEmailsChange}
+            disabled={submitting}
+          />
+        )}
 
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
           <button
@@ -459,6 +501,21 @@ function CollegeTable({
   );
 }
 
+const getCoordinatorInvitationStatusLabel = (status) => {
+  switch (status) {
+    case "sent":
+      return "Sent successfully";
+    case "already_registered":
+      return "Already registered";
+    case "active_invitation_exists":
+      return "Active invitation already exists";
+    case "email_delivery_failed":
+      return "Email delivery failed";
+    default:
+      return "Failed to process invitation";
+  }
+};
+
 // Main Colleges Component
 function Colleges() {
   const [isOpen, setIsOpen] = useState(false);
@@ -470,6 +527,7 @@ function Colleges() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
+  const [invitationReport, setInvitationReport] = useState(null);
 
   // Fetch Colleges and Students
   const fetchData = async () => {
@@ -518,6 +576,7 @@ function Colleges() {
   const handleEdit = (college) => {
     setEditingCollege(college);
     setFormError("");
+    setInvitationReport(null);
     setIsOpen(true);
   };
 
@@ -564,11 +623,23 @@ function Colleges() {
   };
 
   // Add / Update College
-  const handleRegister = async (formData) => {
+  const handleRegister = async (formData, coordinatorEmails = []) => {
     setFormError("");
+    setInvitationReport(null);
 
     if (!formData.name || !formData.code) {
       setFormError("Name and code are required");
+      return;
+    }
+
+    const isEditing = Boolean(editingCollege);
+    const emails = isEditing
+      ? []
+      : coordinatorEmails.map((email) => email.trim());
+    const emailErrors = validateCoordinatorEmails(emails);
+
+    if (emailErrors.some(Boolean)) {
+      setFormError("Fix the coordinator email addresses before continuing.");
       return;
     }
 
@@ -583,32 +654,52 @@ function Colleges() {
         isActive: formData.status === "Active",
       };
 
-      if (editingCollege) {
-        await hrService.updateCollege(
-          editingCollege.id,
-          collegeData
-        );
-      } else {
-        await hrService.createCollege(collegeData);
+      const workflowResult = await saveCollegeWithCoordinatorInvitations({
+        collegeData,
+        editingCollegeId: editingCollege?.id,
+        emails,
+        createCollege: hrService.createCollege,
+        updateCollege: hrService.updateCollege,
+        inviteCollegeCoordinators: hrService.inviteCollegeCoordinators,
+      });
+
+      if (workflowResult.kind === "creation_failed") {
+        setFormError(workflowResult.message);
+        return;
+      }
+
+      if (workflowResult.kind === "updated") {
+        closeModal();
+        await fetchData();
+        return;
       }
 
       closeModal();
+      setInvitationReport({
+        message: workflowResult.message,
+        results: workflowResult.results,
+      });
       await fetchData();
     } catch (err) {
-      console.error(
-        editingCollege
-          ? "Update college error:"
-          : "Create college error:",
-        err
-      );
-
-      setFormError(
-        err.response?.data?.message ||
-          err.message ||
-          (editingCollege
-            ? "Failed to update college"
-            : "Failed to add college")
-      );
+      if (!isEditing) {
+        console.error("Create college error:", {
+          errorName: err?.name || "Error",
+        });
+        setFormError(
+          err.response?.data?.message ||
+            err.message ||
+            "Failed to add college"
+        );
+      } else {
+        console.error("Update college error:", {
+          errorName: err?.name || "Error",
+        });
+        setFormError(
+          err.response?.data?.message ||
+            err.message ||
+            "Failed to update college"
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -637,16 +728,50 @@ function Colleges() {
         </div>
 
         <button
+          disabled={submitting}
           className="w-full rounded-md bg-blue-500 px-4 py-2 text-sm text-white transition-colors hover:bg-blue-600 sm:w-auto"
           onClick={() => {
             setEditingCollege(null);
             setFormError("");
+            setInvitationReport(null);
             setIsOpen(true);
           }}
         >
           + Add College
         </button>
       </div>
+
+      {invitationReport && (
+        <section
+          role={
+            invitationReport.results.length === 0 ||
+            invitationReport.results.every((result) => result.status === "sent")
+              ? "status"
+              : "alert"
+          }
+          className="mx-auto mt-5 max-w-6xl rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+        >
+          <p className="font-semibold text-slate-800">
+            {invitationReport.message}
+          </p>
+          {invitationReport.results.length > 0 && (
+            <ul className="mt-3 space-y-2">
+              {invitationReport.results.map((result, index) => (
+                <li
+                  key={`${result.email}-${index}`}
+                  className="rounded-md bg-slate-50 px-3 py-2 text-sm"
+                >
+                  <p className="font-medium text-slate-700">
+                    {result.email} &mdash;{" "}
+                    {getCoordinatorInvitationStatusLabel(result.status)}
+                  </p>
+                  <p className="mt-0.5 text-slate-500">{result.message}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {/* College Table */}
       <CollegeTable
@@ -661,7 +786,7 @@ function Colleges() {
       {isOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={closeModal}
+          onClick={submitting ? undefined : closeModal}
         >
           <div
             className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-4 shadow-lg"

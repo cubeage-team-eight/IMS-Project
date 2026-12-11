@@ -26,6 +26,16 @@ import {
   updateCollege,
   deleteCollege,
 } from "../../controllers/hr/college.controller.js";
+import {
+  createCollegeCoordinatorInvitationHandler,
+} from "../../controllers/hr/collegeCoordinatorInvitation.controller.js";
+import {
+  createCollegeCoordinatorInvitations,
+} from "../../services/collegeCoordinatorInvitation.service.js";
+import {
+  createCollegeCoordinatorInvitationBodyValidation,
+  createCollegeCoordinatorInvitationParamsValidation,
+} from "../../validations/collegeCoordinatorInvitation.validation.js";
 
 import {
   createBatch,
@@ -99,11 +109,39 @@ const router = express.Router();
 router.use(authMiddleware);
 router.use(roleMiddleware("HR_ADMIN", "SUPER_ADMIN"));
 
+router.param("collegeId", (req, res, next, collegeId) => {
+  const { error } = createCollegeCoordinatorInvitationParamsValidation.validate(
+    { collegeId },
+    { abortEarly: false, stripUnknown: false }
+  );
+
+  if (error) {
+    return res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: error.details.map((detail) => detail.message),
+    });
+  }
+
+  return next();
+});
+
 // =========================
 // COLLEGE ROUTES
 // =========================
 
 router.post("/colleges", createCollege);
+router.post(
+  "/colleges/:collegeId/coordinator-invitations",
+  validationMiddleware(
+    createCollegeCoordinatorInvitationBodyValidation.prefs({
+      stripUnknown: false,
+    })
+  ),
+  createCollegeCoordinatorInvitationHandler(
+    createCollegeCoordinatorInvitations
+  )
+);
 router.get("/colleges", getAllColleges);
 router.get("/colleges/:id", getCollegeById);
 router.put("/colleges/:id", updateCollege);

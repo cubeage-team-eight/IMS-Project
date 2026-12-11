@@ -5,7 +5,7 @@ import { roleConfig } from "../../utils/constants";
 function RoleSelection() {
   const navigate = useNavigate();
   const handleRoleSelect = (roleKey) => {
-    navigate(`/signup/${roleKey}`);
+    navigate(`/login/${roleKey}`);
   };
 
   const roleDetails = {

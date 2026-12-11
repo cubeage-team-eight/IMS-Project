@@ -8,6 +8,7 @@ export const ROUTES = {
     SIGNUP: "/signup",
     FORGOT_PASSWORD: "/forgot-password",
     RESET_PASSWORD: "/reset-password",
+    ACCEPT_COLLEGE_COORDINATOR_INVITATION: "/accept-college-invitation",
   },
 
   SUPER_ADMIN: {

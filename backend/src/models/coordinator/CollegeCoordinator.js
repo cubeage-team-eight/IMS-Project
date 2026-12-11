@@ -13,6 +13,7 @@ const CollegeCoordinator = sequelize.define(
     userId: {
       type: DataTypes.UUID,
       allowNull: false,
+      unique: "college_coordinators_user_id_unique",
     },
 
     collegeId: {

@@ -1,4 +1,4 @@
-﻿import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { ROUTES } from "./routeConstants";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -6,8 +6,9 @@ import Home from "../pages/home/Home";
 
 // ================= AUTH =================
 import Login from "../pages/auth/Login";
-import SignUp from "../pages/auth/SignUp";
+//import SignUp from "../pages/auth/Signup";
 import RoleSelection from "../pages/auth/RoleSelection";
+import AcceptCollegeCoordinatorInvitation from "../pages/auth/AcceptCollegeCoordinatorInvitation";
 
 // ================= LAYOUTS =================
 import SuperAdminLayout from "../layouts/SuperAdminLayout";
@@ -90,7 +91,12 @@ const AppRoutes = () => {
 
       <Route
         path={`${ROUTES.AUTH.SIGNUP}/:role`}
-        element={<SignUp />}
+        element={<Navigate to={ROUTES.AUTH.LOGIN} replace />}
+      />
+
+      <Route
+        path={ROUTES.AUTH.ACCEPT_COLLEGE_COORDINATOR_INVITATION}
+        element={<AcceptCollegeCoordinatorInvitation />}
       />
 
       {/* ================= SUPER ADMIN ================= */}
@@ -186,51 +192,61 @@ const AppRoutes = () => {
 
       {/* ================= COLLEGE COORDINATOR ================= */}
 
-      <Route element={<CollegeCoordinatorLayout />}>
+      <Route
+        element={
+          <ProtectedRoute
+            allowedRole="COLLEGE_COORDINATOR"
+            loginPath={`${ROUTES.AUTH.LOGIN}/college-coordinator`}
+            fallbackPath={ROUTES.HOME}
+          />
+        }
+      >
+        <Route element={<CollegeCoordinatorLayout />}>
 
-        {/* Dashboard */}
-        <Route
-          path={ROUTES.COLLEGE.DASHBOARD}
-          element={<CollegeDashboard />}
-        />
+          {/* Dashboard */}
+          <Route
+            path={ROUTES.COLLEGE.DASHBOARD}
+            element={<CollegeDashboard />}
+          />
 
-        {/* Student List */}
-        <Route
-          path={ROUTES.COLLEGE.STUDENTS}
-          element={<NominatedStudents />}
-        />
+          {/* Student List */}
+          <Route
+            path={ROUTES.COLLEGE.STUDENTS}
+            element={<NominatedStudents />}
+          />
 
-        {/* Attendance - temporary */}
-        <Route
-          path={ROUTES.COLLEGE.ATTENDANCE}
-          element={<Attendance />}
-        />
+          {/* Attendance - temporary */}
+          <Route
+            path={ROUTES.COLLEGE.ATTENDANCE}
+            element={<Attendance />}
+          />
 
-        {/*
-        <Route
-          path={ROUTES.COLLEGE.PROGRESS}
-          element={<ProgressTracking />}
-        />
-        */}
+          {/*
+          <Route
+            path={ROUTES.COLLEGE.PROGRESS}
+            element={<ProgressTracking />}
+          />
+          */}
 
-        {/* Reports */}
-        <Route
-          path={ROUTES.COLLEGE.REPORTS}
-          element={<CollegeReports />}
-        />
+          {/* Reports */}
+          <Route
+            path={ROUTES.COLLEGE.REPORTS}
+            element={<CollegeReports />}
+          />
 
-        {/* Certificates - temporary */}
-        <Route
-          path={ROUTES.COLLEGE.CERTIFICATES}
-          element={<CollegeCertificates />}
-        />
+          {/* Certificates - temporary */}
+          <Route
+            path={ROUTES.COLLEGE.CERTIFICATES}
+            element={<CollegeCertificates />}
+          />
 
-        {/* Upload Student List - temporary */}
-        <Route
-          path={ROUTES.COLLEGE.UPLOAD_STUDENT_LIST}
-          element={<UploadStudentList />}
-        />
+          {/* Upload Student List - temporary */}
+          <Route
+            path={ROUTES.COLLEGE.UPLOAD_STUDENT_LIST}
+            element={<UploadStudentList />}
+          />
 
+        </Route>
       </Route>
 
       {/* ================= STUDENT / INTERN ================= */}

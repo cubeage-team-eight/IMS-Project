@@ -1,3 +1,4 @@
+
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { User, Role } from "../models/index.js";
@@ -27,6 +28,13 @@ export const registerUser = async ({
     if (!role) {
       throw new Error("Invalid role");
     }
+
+    // Super Admin registration is not allowed
+    if (role.name === "SUPER_ADMIN") {
+      throw new Error(
+        "Super Admin registration is not allowed. Use the shared Super Admin login credentials."
+      );
+    }
   }
 
   // Hash password
@@ -51,7 +59,6 @@ export const registerUser = async ({
 // =========================
 // LOGIN
 // =========================
-
 export const loginUser = async ({ email, password }) => {
   // Find user
   const user = await User.findOne({

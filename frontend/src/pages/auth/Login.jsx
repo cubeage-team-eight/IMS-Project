@@ -290,7 +290,8 @@ function Login() {
               isSubmitting={isSubmitting}
             />
 
-            {/* Divider */}
+            {/*
+            Divider
             <div className="flex items-center gap-4 py-1">
               <div className="flex-1 h-px bg-white/[0.06]" />
 
@@ -311,6 +312,7 @@ function Login() {
                 Sign up
               </Link>
             </p>
+            */}
         </form>
         </div>
       </div>
