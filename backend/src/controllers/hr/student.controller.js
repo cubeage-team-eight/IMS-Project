@@ -1,4 +1,4 @@
-
+﻿
 import studentService from "../../services/student.service.js";
 import { sendStudentCredentials } from "../../services/email.service.js";
 import { AuditLog } from "../../models/index.js";
@@ -44,11 +44,32 @@ export const createStudent = async (req, res, next) => {
       type: "create",
     });
 
-    return res.status(201).json({
-      success: true,
-      message: "Student created successfully",
-      data: student,
-    });
+    try {
+      await sendStudentCredentials({
+        email: student.email,
+        name: `${student.firstName} ${student.lastName || ""}`.trim(),
+        password: req.body.password,
+      });
+
+      return res.status(201).json({
+        success: true,
+        message: "Student registered successfully and login credentials sent to email.",
+        data: student,
+      });
+    } catch (emailError) {
+      console.error(
+        "Student created, but credentials email failed:",
+        emailError.message
+      );
+
+      return res.status(201).json({
+        success: true,
+        message:
+          "Student registered successfully, but credentials email could not be sent. Please check email configuration and retry.",
+        data: student,
+        emailSent: false,
+      });
+    }
   } catch (error) {
     console.error("Student Registration Error:", error.message);
     console.error("PostgreSQL Error:", error.parent?.message);
@@ -212,3 +233,4 @@ export const deleteStudent = async (req, res, next) => {
     next(error);
   }
 };
+
