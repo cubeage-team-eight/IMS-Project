@@ -67,6 +67,8 @@ export const API_ENDPOINTS = {
     BATCH_BY_ID: (id) => `/hr/batches/${id}`,
     BATCH_ATTENDANCE_SHEETS: (id) => `/hr/batches/${id}/attendance-sheets`,
     BATCH_ASSIGN_STUDENT: "/hr/batches/assign-student",
+    BATCH_UNASSIGNED_STUDENTS: "/hr/batches/unassigned-students",
+    BATCH_ASSIGN_STUDENTS: (id) => `/hr/batches/${id}/assign-students`,
 
     // Students
     STUDENTS: "/hr/students",

@@ -44,6 +44,8 @@ import {
   updateBatch,
   deleteBatch,
   assignStudent,
+  getUnassignedStudents,
+  assignStudentsToBatch,
 } from "../../controllers/hr/batch.controller.js";
 
 import {
@@ -153,10 +155,19 @@ router.delete("/colleges/:id", deleteCollege);
 
 router.post("/batches", createBatch);
 router.get("/batches", getAllBatches);
+
+// Static route must come before /batches/:id
+router.get("/batches/unassigned-students", getUnassignedStudents);
+
 router.get("/batches/:id", getBatchById);
 router.put("/batches/:id", updateBatch);
 router.delete("/batches/:id", deleteBatch);
 router.post("/batches/assign-student", assignStudent);
+
+router.post(
+  "/batches/:batchId/assign-students",
+  assignStudentsToBatch
+);
 
 // =========================
 // STUDENT ROUTES

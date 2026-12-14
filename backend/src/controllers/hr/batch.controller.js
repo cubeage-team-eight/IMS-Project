@@ -158,3 +158,50 @@ export const assignStudent = async (req, res, next) => {
     next(error);
   }
 };
+
+
+ 
+// Get Students Not Assigned To Any Batch
+export const getUnassignedStudents = async (req, res, next) => {
+  try {
+    const students = await batchService.getUnassignedStudents();
+
+    return res.status(200).json({
+      success: true,
+      message: "Unassigned students fetched successfully",
+      data: students,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Bulk Assign Students To Batch
+export const assignStudentsToBatch = async (req, res, next) => {
+  try {
+    const { studentIds } = req.body;
+    const { batchId } = req.params;
+
+    const result = await batchService.assignStudentsToBatch(
+      batchId,
+      studentIds
+    );
+
+    await logActivity({
+      req,
+      action: "BULK_ASSIGN_STUDENTS_TO_BATCH",
+      targetId: batchId,
+      targetName: "Batch",
+      description: `Assigned ${result.assignedCount} students to batch`,
+      type: "update",
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `${result.assignedCount} students assigned successfully`,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
