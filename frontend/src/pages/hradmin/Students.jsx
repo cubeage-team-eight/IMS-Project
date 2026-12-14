@@ -12,7 +12,6 @@ const initialState = {
   course: "",
   batchId: "",
   mentorId: "",
-  projectId: "",
   joiningDate: "",
 };
 
@@ -38,6 +37,20 @@ function StudentRegistrationForm({
 
   const handleChange = (field) => (e) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
+
+  const handleBatchChange = (e) => {
+    const batchId = e.target.value;
+
+    const selectedBatch = batches.find(
+      (batch) => String(batch.id) === batchId
+    );
+
+    setForm((prev) => ({
+      ...prev,
+      batchId,
+      mentorId: selectedBatch?.mentorId || selectedBatch?.mentor?.id || "",
+    }));
+  };
 
   const handleClear = () => setForm(initialState);
 
@@ -160,7 +173,7 @@ function StudentRegistrationForm({
             <FieldLabel>Internship Batch (optional)</FieldLabel>
             <select
               value={form.batchId}
-              onChange={handleChange("batchId")}
+              onChange={handleBatchChange}
               className={`${inputClasses} appearance-none text-slate-700`}
             >
               <option value="">No batch</option>
@@ -178,28 +191,12 @@ function StudentRegistrationForm({
               value={form.mentorId}
               onChange={handleChange("mentorId")}
               className={`${inputClasses} appearance-none text-slate-700`}
+              disabled={Boolean(form.batchId)}
             >
               <option value="">No mentor</option>
               {mentors.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.firstName} {m.lastName || ""}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <FieldLabel>Assign Project (optional)</FieldLabel>
-            <select
-              value={form.projectId}
-              onChange={handleChange("projectId")}
-              className={`${inputClasses} appearance-none text-slate-700`}
-            >
-              <option value="">No project</option>
-
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name || p.title}
                 </option>
               ))}
             </select>
