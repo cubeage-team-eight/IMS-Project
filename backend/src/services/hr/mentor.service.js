@@ -100,9 +100,28 @@ export const getAllMentors = async () => {
   });
 };
 
-
 export const getMentorById = async (id) => {
-  const mentor = await Mentor.findByPk(id);
+  const mentor = await Mentor.findByPk(id, {
+    include: [
+      {
+        model: Student,
+        as: "students",
+        attributes: [
+          "id",
+          "firstName",
+          "lastName",
+          "email",
+          "course",
+          "branch",
+          "enrollmentNumber",
+          "phone",
+        ],
+        through: {
+          attributes: [],
+        },
+      },
+    ],
+  });
 
   if (!mentor) {
     throw new Error("Mentor not found");

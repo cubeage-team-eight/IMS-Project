@@ -176,12 +176,16 @@ function MentorRegistrationForm({
 function MentorCards({
   mentor,
   onDelete,
+  onView,
   deleting,
 }) {
   const name = `${mentor.firstName || ""} ${mentor.lastName || ""}`.trim();
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-5 w-full flex items-start justify-between gap-3 border border-slate-100">
+    <div
+      onClick={() => onView(mentor)}
+      className="bg-white rounded-2xl shadow-sm p-5 w-full flex items-start justify-between gap-3 border border-slate-100 cursor-pointer hover:shadow-md transition"
+    >
       <div className="flex items-start gap-4 min-w-0">
         <div className="flex-shrink-0 w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center">
           <span className="text-blue-500 font-semibold text-sm">
@@ -214,7 +218,10 @@ function MentorCards({
 
         <button
           type="button"
-          onClick={() => onDelete(mentor)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(mentor);
+          }}
           disabled={deleting}
           title="Delete Mentor"
           className="flex items-center gap-1.5 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-100 transition disabled:opacity-50"
@@ -227,7 +234,7 @@ function MentorCards({
   );
 }
 
-function MentorList({ mentors, onDelete, deletingId }) {
+function MentorList({ mentors, onDelete, onView, deletingId }) {
   if (mentors.length === 0) {
     return (
       <div className="mt-6 rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center">
@@ -246,6 +253,7 @@ function MentorList({ mentors, onDelete, deletingId }) {
           key={mentor.id}
           mentor={mentor}
           onDelete={onDelete}
+          onView={onView}
           deleting={deletingId === mentor.id}
         />
       ))}
@@ -264,6 +272,9 @@ function Mentors() {
   const [selectedMentor, setSelectedMentor] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [deleteError, setDeleteError] = useState("");
+  const [viewMentor, setViewMentor] = useState(null);
+  const [viewLoading, setViewLoading] = useState(false);
+  const [viewError, setViewError] = useState("");
 
   const fetchMentors = async () => {
     try {
@@ -334,6 +345,22 @@ function Mentors() {
     }
   };
 
+  const handleViewMentor = async (mentor) => {
+    try {
+      setViewLoading(true);
+      setViewError("");
+      setViewMentor(null);
+
+      const res = await hrService.getMentorById(mentor.id);
+      setViewMentor(res.data || res);
+    } catch (err) {
+      console.error("Load mentor students error:", err);
+      setViewError("Failed to load mentor students");
+    } finally {
+      setViewLoading(false);
+    }
+  };
+
   const handleDeleteMentor = async () => {
     if (!selectedMentor) return;
 
@@ -392,6 +419,7 @@ function Mentors() {
           setDeleteError("");
           setSelectedMentor(mentor);
         }}
+        onView={handleViewMentor}
         deletingId={deletingId}
       />
 
@@ -420,6 +448,113 @@ function Mentors() {
           </div>
         </div>
       )}
+
+
+      {/* Mentor Assigned Students Modal */}
+      {(viewLoading || viewError || viewMentor) && (
+        <div
+          className="fixed inset-0 z-[55] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
+          onClick={() => {
+            setViewMentor(null);
+            setViewError("");
+          }}
+        >
+          <div
+            className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2 className="text-xl font-semibold text-slate-900">
+                  Assigned Students
+                </h2>
+                <p className="text-sm text-slate-500 mt-1">
+                  {viewMentor
+                    ? `${viewMentor.firstName || ""} ${viewMentor.lastName || ""}`
+                    : "Loading mentor details..."}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMentor(null);
+                  setViewError("");
+                }}
+                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {viewLoading && (
+              <p className="py-10 text-center text-slate-500">
+                Loading students...
+              </p>
+            )}
+
+            {viewError && (
+              <p className="py-6 text-center text-red-500">
+                {viewError}
+              </p>
+            )}
+
+            {viewMentor && !viewLoading && (
+              <>
+                <p className="text-sm font-medium text-slate-600 mb-4">
+                  Total Students: {viewMentor.students?.length || 0}
+                </p>
+
+                {viewMentor.students?.length > 0 ? (
+                  <div className="space-y-3">
+                    {viewMentor.students.map((student) => (
+                      <div
+                        key={student.id}
+                        className="rounded-xl border border-slate-200 p-4"
+                      >
+                        <h3 className="font-semibold text-slate-800">
+                          {student.firstName} {student.lastName || ""}
+                        </h3>
+
+                        <p className="text-sm text-slate-500 mt-1">
+                          {student.email}
+                        </p>
+
+                        <div className="mt-2 flex flex-wrap gap-2 text-xs">
+                          {student.course && (
+                            <span className="rounded-full bg-blue-50 px-3 py-1 text-blue-600">
+                              {student.course}
+                            </span>
+                          )}
+
+                          {student.branch && (
+                            <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-600">
+                              {student.branch}
+                            </span>
+                          )}
+
+                          {student.enrollmentNumber && (
+                            <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-600">
+                              {student.enrollmentNumber}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="py-10 text-center">
+                    <p className="text-slate-500 font-medium">
+                      No students assigned to this mentor
+                    </p>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
 
       {/* Delete Confirmation Modal */}
       {selectedMentor && (
