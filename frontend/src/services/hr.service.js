@@ -67,6 +67,23 @@ export const hrService = {
     return response.data;
   },
 
+    // Get students not assigned to any batch
+  getUnassignedStudents: async () => {
+    const response = await axiosInstance.get(
+      API_ENDPOINTS.HR.BATCH_UNASSIGNED_STUDENTS
+    );
+    return response.data;
+  },
+
+  // Bulk assign students to a batch
+  assignStudentsToBatch: async (batchId, studentIds) => {
+    const response = await axiosInstance.post(
+      API_ENDPOINTS.HR.BATCH_ASSIGN_STUDENTS(batchId),
+      { studentIds }
+    );
+    return response.data;
+  },
+
     // Holiday Management
   getAllHolidays: async () => {
     const response = await axiosInstance.get(API_ENDPOINTS.HR.HOLIDAYS);
