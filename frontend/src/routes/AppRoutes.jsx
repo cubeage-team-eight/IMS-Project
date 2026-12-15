@@ -37,7 +37,7 @@ import MarkAttendance from "../pages/student/MarkAttendance";
 import MyTasks from "../pages/student/MyTasks";
 import DailyReportSubmit from "../pages/student/DailyReportSubmit";
 import ApplyLeave from "../pages/student/ApplyLeave";
-import MyPerformance from "../pages/student/MyPerformance";
+//import MyPerformance from "../pages/student/MyPerformance";
 import Certificate from "../pages/student/Certificate";
 import FeedbackForm from "../pages/student/FeedbackForm";
 import StudentProjects from "../pages/student/Projects";
@@ -293,10 +293,12 @@ const AppRoutes = () => {
           element={<ApplyLeave />}
         />
 
+        {/*
         <Route
           path={ROUTES.STUDENT.PERFORMANCE}
           element={<MyPerformance />}
         />
+        */}
 
         <Route
           path={ROUTES.STUDENT.CERTIFICATE}

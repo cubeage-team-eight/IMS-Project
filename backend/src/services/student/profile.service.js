@@ -50,23 +50,56 @@
 
 // export default profileService;
 
-
-
-
 import Student from "../../models/student/Student.js";
+import BatchStudent from "../../models/BatchStudent.js";
+import Batch from "../../models/Batch.js";
+import Mentor from "../../models/mentor/mentor.js";
 
 const profileService = {
-  // Get logged-in student's profile
+  // Get logged-in student's profile with batch and mentor
   getProfile: async (userId) => {
     const student = await Student.findOne({
       where: { userId },
+      include: [
+        {
+          model: BatchStudent,
+          as: "batchAssignments",
+          required: false,
+          include: [
+            {
+              model: Batch,
+              as: "batch",
+              required: false,
+              include: [
+                {
+                  model: Mentor,
+                  as: "mentor",
+                  required: false,
+                  attributes: ["id", "firstName", "lastName"],
+                },
+              ],
+            },
+          ],
+        },
+      ],
     });
 
     if (!student) {
       throw new Error("Student profile not found");
     }
 
-    return student;
+    const studentData = student.toJSON();
+
+    const batch = studentData.batchAssignments?.[0]?.batch;
+    const mentor = batch?.mentor;
+
+    return {
+      ...studentData,
+      batchName: batch?.name || null,
+      mentorName: mentor
+        ? [mentor.firstName, mentor.lastName].filter(Boolean).join(" ")
+        : null,
+    };
   },
 
   // Update logged-in student's profile
@@ -79,7 +112,6 @@ const profileService = {
       throw new Error("Student profile not found");
     }
 
-    // Fields that a student is allowed to update
     const allowedFields = [
       "firstName",
       "lastName",
@@ -98,7 +130,6 @@ const profileService = {
       }
     });
 
-    // No valid fields provided
     if (Object.keys(updateData).length === 0) {
       throw new Error("No valid fields provided for update");
     }
@@ -110,4 +141,3 @@ const profileService = {
 };
 
 export default profileService;
-
