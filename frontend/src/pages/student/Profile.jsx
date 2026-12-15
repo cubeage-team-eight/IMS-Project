@@ -167,8 +167,8 @@ const Profile = () => {
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <Detail label="Batch" value={null} />
-                <Detail label="Mentor" value={null} />
+                <Detail label="Batch" value={profile.batchName} />
+                <Detail label="Mentor" value={profile.mentorName} />
                 <Detail
                   label="Joining Date"
                   value={formatDate(profile.joiningDate)}

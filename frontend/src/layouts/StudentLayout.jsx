@@ -59,11 +59,13 @@ const studentMenu = [
     path: "/student/leave",
     icon: CalendarDays,
   },
+  /*
   {
     label: "My Performance",
     path: "/student/performance",
     icon: Star,
   },
+  */
   {
     label: "My Certificate",
     path: "/student/certificate",
