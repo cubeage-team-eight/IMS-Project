@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Bell, Menu, ChevronDown } from "lucide-react";
+import { Menu, ChevronDown } from "lucide-react";
+// import { Bell } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import NotificationPanel from "./NotificationPanel";
+//import NotificationPanel from "./NotificationPanel";
 import ProfilePanel from "./ProfilePanel";
 
 const Navbar = ({ title = "Overview", role = "User", onMenuClick }) => {
@@ -13,10 +14,10 @@ const Navbar = ({ title = "Overview", role = "User", onMenuClick }) => {
     sessionStorage.getItem("currentPageTitle") || title
   );
 
-  const [notificationOpen, setNotificationOpen] = useState(false);
+  //const [notificationOpen, setNotificationOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
-  const notificationRef = useRef(null);
+  //const notificationRef = useRef(null);
   const profileRef = useRef(null);
 
   //Update navbar title when route changes
@@ -107,6 +108,7 @@ const Navbar = ({ title = "Overview", role = "User", onMenuClick }) => {
 
   const roleStyles = getRoleStyles();
 
+  /*
   const notifications = [
     {
       id: 1,
@@ -130,16 +132,10 @@ const Navbar = ({ title = "Overview", role = "User", onMenuClick }) => {
       unread: false,
     },
   ];
+  */
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (
-        notificationRef.current &&
-        !notificationRef.current.contains(event.target)
-      ) {
-        setNotificationOpen(false);
-      }
-
       if (
         profileRef.current &&
         !profileRef.current.contains(event.target)
@@ -155,10 +151,12 @@ const Navbar = ({ title = "Overview", role = "User", onMenuClick }) => {
     };
   }, []);
 
+  /*
   const handleNotificationClick = () => {
     setNotificationOpen((prev) => !prev);
     setProfileOpen(false);
   };
+  */
 
   const handleProfileClick = () => {
     setProfileOpen((prev) => !prev);
@@ -187,6 +185,7 @@ const Navbar = ({ title = "Overview", role = "User", onMenuClick }) => {
       </div>
 
       <div className="flex items-center gap-4">
+        {/*
         <div className="relative" ref={notificationRef}>
           <button
             onClick={handleNotificationClick}
@@ -206,6 +205,7 @@ const Navbar = ({ title = "Overview", role = "User", onMenuClick }) => {
             />
           )}
         </div>
+        */}
 
         <div className="relative" ref={profileRef}>
           <button
